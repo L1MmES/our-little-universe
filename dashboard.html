@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Our Universe ♡</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Georgia, serif;
+            background: #faf6f3;
+            color: #51444b;
+        }
+
+        header {
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee4e2;
+        }
+
+        .logo {
+            font-size: 19px;
+        }
+
+        .logout {
+            background: transparent;
+            border: 1px solid #ddcbd0;
+            color: #80616e;
+            padding: 9px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 100px 20px 80px;
+        }
+
+        .hero .label {
+            color: #b18c99;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(35px, 6vw, 58px);
+            font-weight: normal;
+            margin: 25px 0 15px;
+        }
+
+        .hero p {
+            color: #9b8990;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .divider {
+            width: 50px;
+            height: 1px;
+            background: #cbaab4;
+            margin: 35px auto;
+        }
+
+        .sections {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 35px 25px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #f0e6e4;
+            transition: 0.25s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(90,60,70,0.07);
+        }
+
+        .icon {
+            font-size: 29px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: normal;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #a18f96;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 80px 20px 35px;
+            color: #b09ca3;
+            font-size: 13px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+
+        <div class="logo">
+            Our Universe ♡
+        </div>
+
+        <button class="logout" id="logout">
+            Leave
+        </button>
+
+    </header>
+
+
+    <main>
+
+        <section class="hero">
+
+            <span class="label">
+                A little world of ours
+            </span>
+
+            <h1>
+                Anastasia & Illia
+            </h1>
+
+            <p>
+                Two years of memories, laughter and love.<br>
+                And so many more moments waiting for us.
+            </p>
+
+            <div class="divider"></div>
+
+            <p>
+                Welcome home, my love. ♡
+            </p>
+
+        </section>
+
+
+        <section class="sections">
+
+            <article class="card">
+                <div class="icon">♡</div>
+                <h2>Our Memories</h2>
+                <p>
+                    Little moments that became
+                    our favorite memories.
+                </p>
+            </article>
+
+            <article class="card">
+                <div class="icon">✧</div>
+                <h2>Our Timeline</h2>
+                <p>
+                    Every chapter of our
+                    little story together.
+                </p>
+            </article>
+
+            <article class="card">
+                <div class="icon">✉</div>
+                <h2>Letters for You</h2>
+                <p>
+                    Some things are better
+                    written from the heart.
+                </p>
+            </article>
+
+            <article class="card">
+                <div class="icon">☾</div>
+                <h2>Our Future</h2>
+                <p>
+                    All the beautiful things
+                    we still want to experience.
+                </p>
+            </article>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        Made with love, just for you. ♡
+        <br><br>
+        December 20, 2026
+    </footer>
+
+
+    <script>
+        
+        const API_URL = "https://our-little-universe.limme123159.workers.dev";
+
+        async function checkSession() {
+            try {
+                const response = await fetch(
+                    `${API_URL}/api/me`,
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                if (!response.ok) {
+                    window.location.replace("index.html");
+                }
+
+            } catch (error) {
+                window.location.replace("index.html");
+            }
+        }
+
+        document.getElementById("logout")
+            .addEventListener("click", async () => {
+
+                await fetch(`${API_URL}/api/logout`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+
+                window.location.replace("index.html");
+            });
+
+        checkSession();
+    </script>
+
+</body>
+</html>
