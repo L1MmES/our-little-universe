@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Our Little Universe ❤️</title>
+<link rel="stylesheet" href="css/index.css">
+<script src="js/index.js" defer></script>
+</head>
+<body>
+<main class="card">
+  <button type="button" class="lang" id="lang">EN</button>
+
+  <div class="heart" id="heart"><svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 21C5 15.5 1 12 1 8C1 4.5 3.5 2.5 6.5 2.5C9 2.5 11 4 12 6C13 4 15 2.5 17.5 2.5C20.5 2.5 23 4.5 23 8C23 12 19 15.5 12 21Z"/>
+  </svg></div>
+
+  <h1>Our Little Universe</h1>
+  <p class="subtitle">A little place made just for us.<br>Enter our special date and password.</p>
+  <form id="loginForm" novalidate>
+    <div class="date" role="group" aria-label="Our special date">
+      <div class="box"><div class="shell"></div><div class="hatch"></div>
+        <input class="cell" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day" autocomplete="off"></div>
+      <span class="sep" aria-hidden="true">♡</span>
+      <div class="box"><div class="shell"></div><div class="hatch"></div>
+        <input class="cell" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month" autocomplete="off"></div>
+      <span class="sep" aria-hidden="true">♡</span>
+      <div class="box"><div class="shell"></div><div class="hatch"></div>
+        <input class="cell" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year" autocomplete="off"></div>
+    </div>
+    <div class="box" id="passBox"><div class="shell"></div><div class="hatch"></div>
+      <input type="password" id="password" placeholder="Your secret password" aria-label="Password" autocomplete="current-password">
+      <button type="button" class="eye" id="eye">Show</button></div>
+    <button class="enter" id="enter">Enter our universe ♡</button>
+  </form>
+  <p id="message" role="alert"></p>
+  <footer>Made with love, just for us.</footer>
+</main>
+
+</body>
+</html>
