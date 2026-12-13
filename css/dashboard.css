@@ -140,6 +140,7 @@
 
 header,main,footer{opacity:0;transition:opacity .8s}
 .ready header,.ready main,.ready footer{opacity:1}
+.logo{min-height:1.4em}
 .loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#f8eee9;
   transition:opacity .6s,visibility .6s}
 .loader span{font-size:56px;color:#c9485b;animation:beat 1.2s ease-in-out infinite}
