@@ -4,21 +4,23 @@
         let items = [];
 
         async function load() {
-        try {
+          try {
             const res = await fetch(`${API_URL}/api/content`, { credentials: "include" });
-            if (!res.ok) return toLogin();
+            if (res.status === 401) return toLogin();
+            if (!res.ok) throw new Error(`content: ${res.status}`);
             const data = await res.json();
             items = data.items;
-            $("title").textContent = data.hero.title;
             document.querySelector(".logo").textContent = `${data.user} ♡`;
+            $("title").textContent = data.hero.title;
             $("story").textContent = data.hero.text;
             $("welcome").textContent = data.hero.welcome;
             $("footerDate").textContent = data.hero.footer;
-            document.body.classList.add("ready");
-        } catch (error) {
-          console.error("Dashboard loading error:", error);
-          toLogin();
-        }
+          } catch (error) {
+            console.error("Dashboard loading error:", error);
+            $("title").textContent = "Щось пішло не так ♡";
+            $("story").textContent = "Спробуй оновити сторінку.";
+          }
+          document.body.classList.add("ready");
         }
 
         function show(type) {
