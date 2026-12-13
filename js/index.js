@@ -16,8 +16,10 @@ const UK = {
   "Something doesn't match. Try again ♡": "Щось не збігається. Спробуй ще раз ♡",
   "Something went wrong. Please try again later.": "Щось пішло не так. Спробуй трохи пізніше.",
   "Unable to connect. Please try again.": "Не вдалося з’єднатися. Спробуй ще раз.",
+  "Too many attempts. Wait 15 minutes ♡": "Забагато спроб. Зачекай 15 хвилин ♡",
   "Show": "Показати", "Hide": "Сховати"
 };
+
 let lang = 'uk', lastMessage = '';
 try { lang = localStorage.getItem('lang') || 'uk'; } catch {}
 const tr = s => lang === 'uk' ? UK[s] ?? s : s;
@@ -312,9 +314,12 @@ form.addEventListener('submit', async e => {
       return;
     }
     say('');
+    
     if (response.status === 401) {
       await drain();
       say("Something doesn't match. Try again ♡");
+    } else if (response.status === 429) {
+      say('Too many attempts. Wait 15 minutes ♡');
     } else {
       say('Something went wrong. Please try again later.');
     }
