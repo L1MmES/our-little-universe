@@ -112,8 +112,7 @@
             color: #b09ca3;
             font-size: 13px;
         }
-        main,footer{opacity:0;transition:opacity .8s}
-        .ready main,.ready footer{opacity:1}
+        
         .item{background:#fff;border-radius:16px;padding:20px;white-space:pre-line;line-height:1.7}
         .item img{width:100%;border-radius:10px}
 
@@ -138,3 +137,11 @@
     font-weight: normal;
     margin: 6px 0 12px
 }
+
+header,main,footer{opacity:0;transition:opacity .8s}
+.ready header,.ready main,.ready footer{opacity:1}
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#f8eee9;
+  transition:opacity .6s,visibility .6s}
+.loader span{font-size:56px;color:#c9485b;animation:beat 1.2s ease-in-out infinite}
+.ready .loader{opacity:0;visibility:hidden}
+@keyframes beat{50%{transform:scale(1.2)}}
