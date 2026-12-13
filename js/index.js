@@ -212,7 +212,7 @@ cells.forEach((cell, i) => {
       (cells[i + 1] ?? password).focus();
     }
   });
-  cell.addEventListener('paste', e => { // вставка даты целиком: 20.12.2024
+  cell.addEventListener('paste', e => { // вставка даты целиком
     const m = e.clipboardData.getData('text').trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);
     if (!m) return;
     e.preventDefault();
