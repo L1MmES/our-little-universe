@@ -15,7 +15,10 @@
             $("welcome").textContent = data.hero.welcome;
             $("footerDate").textContent = data.hero.footer;
             document.body.classList.add("ready");
-        } catch { toLogin(); }
+        } catch (error) {
+          console.error("Dashboard loading error:", error);
+          toLogin();
+        }
         }
 
         function show(type) {
