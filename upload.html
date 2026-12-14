@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<select id="s"></select> <input type="file" id="f" accept="image/*" multiple>
+<p id="m"></p>
+<script>
+fetch("/api/content").then(r => r.ok ? r.json() : location.replace("/"))
+  .then(d => d.items.filter(i => i.type === "timeline").forEach(i => s.add(new Option(i.title, i.id))));
+
+f.onchange = async () => {
+  let done = 0;
+  for (const file of f.files) {
+    try {
+      const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .82));
+      const res = await fetch(`/api/upload?id=${s.value}`, { method: "POST", body: blob });
+      if (!res.ok) throw new Error(res.status);
+      m.textContent = `Загружено ${++done} из ${f.files.length}`;
+    } catch (e) { m.textContent = `Ошибка: ${file.name} (${e.message})`; return; }
+  }
+};
+</script>
