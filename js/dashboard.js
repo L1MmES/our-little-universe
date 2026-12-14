@@ -79,7 +79,9 @@
             img.src = `${API_URL}/api/photo/${encodeURIComponent(key)}`;
             dialog.append(img);
           }
-          if (!keys.length) dialog.append("Фото скоро ♡");
+          if (!keys.length && item.title !== "Два роки разом") {
+            dialog.append("Фото скоро ♡");
+          }
           dialog.onclose = () => dialog.remove();
           document.body.append(dialog);
           dialog.showModal();
