@@ -24,6 +24,8 @@
         }
 
         function show(type) {
+        $("view").dataset.type = type;
+                
         if (type === "letter") return showLetters();
         const list = items.filter(i => i.type === type).map(i => {
             const box = document.createElement("article");
@@ -44,6 +46,7 @@
             return box;
         });
         $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
+        [...$("view").children].forEach((el, i) => el.style.setProperty("--i", i));
         $("view").scrollIntoView({ behavior: "smooth" });
         }
 
