@@ -182,3 +182,7 @@ header,main,footer{opacity:0;transition:opacity .8s}
   #view[data-type="timeline"] .item:nth-child(even){align-self:flex-end}
   #view[data-type="timeline"] .item:nth-child(even)::before{right:auto;left:-38px}
 }
+
+#view[data-type="timeline"] .item{cursor:pointer;transition:box-shadow .25s}
+#view[data-type="timeline"] .item:hover{box-shadow:0 12px 30px #5a3c4618}
+.letter img{display:block;width:100%;border-radius:12px;margin-top:14px}
