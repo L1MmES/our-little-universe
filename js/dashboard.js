@@ -30,7 +30,7 @@
         const list = items.filter(i => i.type === type).map(i => {
             const box = document.createElement("article");
             box.className = "item";
-            if (i.photo) {
+            if (i.photo && type !== "timeline") {
             const img = document.createElement("img");
             img.loading = "lazy";
             img.alt = i.title || "";
@@ -43,11 +43,46 @@
             el.textContent = text;
             box.append(el);
             }
+            if (type === "timeline") {
+                box.tabIndex = 0;
+                box.onclick = () => openMoment(i);
+                box.onkeydown = e => { if (e.key === "Enter") openMoment(i); };
+            }
+                
             return box;
         });
         $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
         [...$("view").children].forEach((el, i) => el.style.setProperty("--i", i));
         $("view").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function openMoment(item) {
+          const dialog = document.createElement("dialog");
+          dialog.className = "letter";
+          const close = document.createElement("button");
+          close.textContent = "×";
+          close.setAttribute("aria-label", "Закрити");
+          close.onclick = () => dialog.close();
+          const title = document.createElement("h3");
+          title.textContent = item.title;
+          dialog.append(close, title);
+          if (item.body) {
+            const text = document.createElement("p");
+            text.textContent = item.body;
+            dialog.append(text);
+          }
+          const keys = (item.photo || "").split(",").map(k => k.trim()).filter(Boolean);
+          for (const key of keys) {
+            const img = document.createElement("img");
+            img.loading = "lazy";
+            img.alt = item.title;
+            img.src = `${API_URL}/api/photo/${encodeURIComponent(key)}`;
+            dialog.append(img);
+          }
+          if (!keys.length) dialog.append("Фото скоро ♡");
+          dialog.onclose = () => dialog.remove();
+          document.body.append(dialog);
+          dialog.showModal();
         }
 
         function showLetters() {
