@@ -164,3 +164,21 @@ header,main,footer{opacity:0;transition:opacity .8s}
 .letter p{white-space:pre-wrap;text-align:left;line-height:1.9;font-size:17px}
 .letter button{position:absolute;top:10px;right:14px;border:0;background:none;font-size:28px;color:#987783;cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}}
+
+#view[data-type="timeline"]{position:relative;padding-left:52px}
+#view[data-type="timeline"]::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:1px;background:#cbaab4}
+#view[data-type="timeline"] .item{position:relative;border:1px solid #f0e6e4;animation:appear .6s ease both;animation-delay:calc(var(--i) * .12s)}
+#view[data-type="timeline"] .item::before{content:"♥";position:absolute;left:-33px;top:22px;width:20px;text-align:center;
+  color:#c9485b;background:#faf6f3}
+#view[data-type="timeline"] small{color:#b18c99;letter-spacing:1px}
+#view[data-type="timeline"] h3{text-align:left;font-size:19px;margin:4px 0}
+@keyframes appear{from{opacity:0;transform:translateY(18px)}}
+
+@media (min-width:760px){
+  #view[data-type="timeline"]{padding:0 20px}
+  #view[data-type="timeline"]::before{left:50%}
+  #view[data-type="timeline"] .item{width:calc(50% - 28px);align-self:flex-start}
+  #view[data-type="timeline"] .item::before{left:auto;right:-38px}
+  #view[data-type="timeline"] .item:nth-child(even){align-self:flex-end}
+  #view[data-type="timeline"] .item:nth-child(even)::before{right:auto;left:-38px}
+}
