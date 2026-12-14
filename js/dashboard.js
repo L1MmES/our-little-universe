@@ -24,6 +24,7 @@
         }
 
         function show(type) {
+        if (type === "letter") return showLetters();
         const list = items.filter(i => i.type === type).map(i => {
             const box = document.createElement("article");
             box.className = "item";
@@ -44,6 +45,45 @@
         });
         $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
         $("view").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function showLetters() {
+          const list = items.filter(i => i.type === "letter").map(letter => {
+            const envelope = document.createElement("button");
+            envelope.type = "button";
+            envelope.className = "envelope";
+            envelope.innerHTML = '<span class="flap"></span><span class="seal">♥</span><span class="name"></span>';
+            envelope.querySelector(".name").textContent = letter.title || "♡";
+            envelope.onclick = () => openLetter(letter, envelope);
+            return envelope;
+          });
+          $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
+          $("view").scrollIntoView({ behavior: "smooth" });
+        }
+        
+        function openLetter(letter, envelope) {
+          if (envelope.classList.contains("open")) return;
+          envelope.classList.add("open");
+          setTimeout(() => {
+            const dialog = document.createElement("dialog");
+            dialog.className = "letter";
+            const close = document.createElement("button");
+            close.textContent = "×";
+            close.setAttribute("aria-label", "Закрити");
+            close.onclick = () => dialog.close();
+            const date = letter.date && new Date(letter.date)
+              .toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" });
+            dialog.append(close);
+            for (const [tag, text] of [["small", date], ["h3", letter.title], ["p", letter.body]]) {
+              if (!text) continue;
+              const el = document.createElement(tag);
+              el.textContent = text;
+              dialog.append(el);
+            }
+            dialog.onclose = () => { dialog.remove(); envelope.classList.remove("open"); };
+            document.body.append(dialog);
+            dialog.showModal();
+          }, 600);
         }
 
         document.querySelectorAll("[data-type]").forEach(c => c.onclick = () => show(c.dataset.type));
