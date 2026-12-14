@@ -146,3 +146,21 @@ header,main,footer{opacity:0;transition:opacity .8s}
 .loader span{font-size:56px;color:#c9485b;animation:beat 1.2s ease-in-out infinite}
 .ready .loader{opacity:0;visibility:hidden}
 @keyframes beat{50%{transform:scale(1.2)}}
+
+.envelope{position:relative;width:100%;max-width:340px;height:200px;margin:0 auto;border:0;border-radius:14px;background:#f3e3e6;
+  box-shadow:0 12px 30px #5a3c4618;cursor:pointer;font-family:Georgia,serif;color:#51444b;perspective:700px}
+.flap{position:absolute;top:0;left:0;right:0;height:110px;background:#e9d0d7;clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top;transition:transform .6s ease}
+.seal{position:absolute;top:86px;left:calc(50% - 22px);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:#c9485b;color:#fff;transition:opacity .3s}
+.name{position:absolute;left:16px;right:16px;bottom:22px;font-size:17px}
+.envelope.open .flap{transform:rotateX(180deg)}
+.envelope.open .seal{opacity:0}
+.letter{margin:auto;width:min(620px,calc(100% - 32px));max-height:85vh;padding:48px 28px 36px;border:0;border-radius:18px;
+  background:#fffdf9;color:#51444b;font-family:Georgia,serif;text-align:center}
+.letter[open]{animation:rise .6s ease}
+.letter::backdrop{background:#51444b99}
+.letter h3{font-weight:normal;font-size:24px;margin:8px 0 24px}
+.letter p{white-space:pre-wrap;text-align:left;line-height:1.9;font-size:17px}
+.letter button{position:absolute;top:10px;right:14px;border:0;background:none;font-size:28px;color:#987783;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
