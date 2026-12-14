@@ -37,7 +37,7 @@
             img.src = `${API_URL}/api/photo/${encodeURIComponent(i.photo)}`;
             box.append(img);
             }
-            for (const [tag, text] of [["small", i.date], ["h3", i.title], ["p", i.body]]) {
+            for (const [tag, text] of [["small", i.date], ["h3", i.title], ["p", type === "timeline" ? "" : i.body]]) {
             if (!text) continue;
             const el = document.createElement(tag);
             el.textContent = text;
