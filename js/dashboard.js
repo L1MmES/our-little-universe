@@ -308,6 +308,36 @@
     let previousIndex = -1;
     let drawing = false;
 
+    let lidOpen = false;
+
+        function wait(ms) {
+            return new Promise(function(resolve) {
+                setTimeout(resolve, ms);
+            });
+        }
+        
+        async function openJarLid() {
+            lidOpen = true;
+        
+            scene.classList.remove("is-closing");
+            scene.classList.add("is-opening");
+        
+            await wait(560);
+        }
+        
+        async function closeJarLid() {
+            if (!lidOpen) return;
+        
+            scene.classList.add("is-closing");
+            scene.classList.remove("is-opening");
+        
+            lidOpen = false;
+        
+            await wait(440);
+        
+            scene.classList.remove("is-closing");
+        }
+
     if (!memories.length) {
         jar.disabled = true;
         jar.classList.add("is-empty");
