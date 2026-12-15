@@ -624,6 +624,7 @@ header,main,footer{opacity:0;transition:opacity .8s}
 /* Flying paper */
 
 .memory-flight {
+    z-index: 20;
     position: absolute;
     z-index: 20;
 
@@ -761,4 +762,18 @@ header,main,footer{opacity:0;transition:opacity .8s}
         transition-duration: .15s;
     }
 
+}
+
+.memory-flight {
+    transform-origin: center center;
+    will-change: left, top, width, height, opacity, transform;
+}
+
+.memory-jar {
+    position: relative;
+    z-index: 2;
+}
+
+.memory-layout {
+    isolation: isolate;
 }
