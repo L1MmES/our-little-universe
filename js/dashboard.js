@@ -647,6 +647,8 @@ jar.addEventListener("click", async function() {
 
         // 9. Unfold the paper over the old memory.
 
+            layout.classList.add("is-transferring");
+
 flight.classList.add("is-unfolding");
 
 const cardLeft = noteRect.left - layoutRect.left;
@@ -689,6 +691,8 @@ noteDate.hidden = !rawDate;
 flight.remove();
 flight = null;
 
+layout.classList.remove("is-transferring");
+
 
     } catch (error) {
 
@@ -697,6 +701,7 @@ flight = null;
     } finally {
 
         if (flight) flight.remove();
+        layout.classList.remove("is-transferring");
 
         if (lidOpen) {
             await closeJarLid();
