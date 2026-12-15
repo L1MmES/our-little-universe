@@ -205,3 +205,18 @@ header,main,footer{opacity:0;transition:opacity .8s}
 
 #view{transition:opacity .25s ease}
 #view.fading{opacity:0}
+
+/* письма: зигзаг, цвета и появление */
+.envelope{--r:-3deg;--c:#f3e3e6;--c2:#e9d0d7;margin:0;width:min(300px,85%);background:var(--c);
+  transform:rotate(var(--r));transition:transform .35s ease,box-shadow .35s;
+  animation:drop .8s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(var(--i, 0) * .18s)}
+.envelope .flap{background:var(--c2)}
+.envelope:nth-child(odd){align-self:flex-start}
+.envelope:nth-child(even){align-self:flex-end;--r:3deg}
+.envelope:nth-child(4n+2){--c:#f7eee2;--c2:#ecdcc6}
+.envelope:nth-child(4n+3){--c:#ebe8f3;--c2:#d9d4e8}
+.envelope:nth-child(4n){--c:#e7f0ea;--c2:#d1e1d6}
+.envelope:hover{transform:rotate(0) translateY(-8px) scale(1.03);box-shadow:0 18px 36px #5a3c4626}
+.envelope:hover .seal{animation:beat 1s ease-in-out infinite}
+@keyframes drop{from{opacity:0;transform:translateY(-50px) rotate(0)}}
+#view[data-type="letter"]{gap:28px;padding-bottom:30px}
