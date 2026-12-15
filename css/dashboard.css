@@ -202,3 +202,6 @@ header,main,footer{opacity:0;transition:opacity .8s}
 .plan.completed p{color:#9b8990;text-decoration:line-through}
 .plan.cancelled{opacity:.55}
 .plan.cancelled p{text-decoration:line-through}
+
+#view{transition:opacity .25s ease}
+#view.fading{opacity:0}
