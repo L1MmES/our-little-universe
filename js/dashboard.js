@@ -645,14 +645,25 @@ jar.addEventListener("click", async function() {
         await closing;
 
 
-        // 9. Unfold the paper over the old memory.
+// 9. Prepare the real card with the new memory.
 
-            layout.classList.add("is-transferring");
+layout.classList.add("is-transferring");
+
+noteTitle.textContent = displayTitle;
+noteText.textContent = displayText;
+noteDate.textContent = dateText;
+noteDate.hidden = !rawDate;
+
+// Measure the final card AFTER updating its content.
+
+const finalNoteRect = note.getBoundingClientRect();
+
+const finalLeft = finalNoteRect.left - layoutRect.left;
+const finalTop = finalNoteRect.top - layoutRect.top;
+
+// 10. Unfold directly into the final card dimensions.
 
 flight.classList.add("is-unfolding");
-
-const cardLeft = noteRect.left - layoutRect.left;
-const cardTop = noteRect.top - layoutRect.top;
 
 const unfold = flight.animate([
     {
@@ -662,12 +673,11 @@ const unfold = flight.animate([
         height: `${paperHeight}px`,
         transform: "rotate(-3deg) scale(1)"
     },
-
     {
-        left: `${cardLeft}px`,
-        top: `${cardTop}px`,
-        width: `${noteRect.width}px`,
-        height: `${noteRect.height}px`,
+        left: `${finalLeft}px`,
+        top: `${finalTop}px`,
+        width: `${finalNoteRect.width}px`,
+        height: `${finalNoteRect.height}px`,
         transform: "rotate(0deg) scale(1)"
     }
 ], {
@@ -678,16 +688,6 @@ const unfold = flight.animate([
 
 await unfold.finished;
 
-// 10. Незаметная передача содержимого карточке.
-
-noteTitle.textContent = displayTitle;
-noteText.textContent = displayText;
-
-noteDate.textContent = dateText;
-noteDate.hidden = !rawDate;
-
-// Убираем летящую бумагу сразу после передачи содержимого.
-// Никакого дополнительного появления второй карточки.
 flight.remove();
 flight = null;
 
