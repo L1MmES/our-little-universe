@@ -28,6 +28,7 @@
                 
         if (type === "letter") return showLetters();
         if (type === "future") return showFuture();
+        if (type === "memory") return showMemoriesJar();
                 
         const list = items.filter(i => i.type === type).map(i => {
             const box = document.createElement("article");
@@ -56,6 +57,315 @@
         $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
         [...$("view").children].forEach((el, i) => el.style.setProperty("--i", i));
         $("view").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function showMemoriesJar() {
+    const view = $("view");
+
+    const memories = items.filter(function(item) {
+        return item.type === "memory" && String(item.body || item.title || "").trim();
+    });
+
+    const section = document.createElement("section");
+    section.className = "memory-experience";
+
+    section.innerHTML = `
+        <div class="memory-heading">
+            <span class="memory-eyebrow">A LITTLE BIT OF US</span>
+            <h2>A Jar of Memories</h2>
+            <p>Every little note holds a piece of our story.</p>
+        </div>
+
+        <div class="memory-layout">
+
+            <div class="memory-scene">
+
+                <div class="memory-glow"></div>
+
+                <button class="memory-jar" type="button" aria-label="Pull out a memory">
+
+                    <svg viewBox="0 0 320 390" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+
+                        <defs>
+
+                            <linearGradient id="jarGlass" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0" stop-color="#fff" stop-opacity=".48"/>
+                                <stop offset=".18" stop-color="#fff" stop-opacity=".12"/>
+                                <stop offset=".50" stop-color="#fff" stop-opacity=".04"/>
+                                <stop offset=".82" stop-color="#fff" stop-opacity=".18"/>
+                                <stop offset="1" stop-color="#fff" stop-opacity=".42"/>
+                            </linearGradient>
+
+                            <linearGradient id="jarMetal" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#fff0eb"/>
+                                <stop offset=".35" stop-color="#d8aeb0"/>
+                                <stop offset=".7" stop-color="#bc8992"/>
+                                <stop offset="1" stop-color="#e7c4c4"/>
+                            </linearGradient>
+
+                            <linearGradient id="jarPaper" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#fff9e9"/>
+                                <stop offset="1" stop-color="#e9d8bd"/>
+                            </linearGradient>
+
+                            <clipPath id="jarClip">
+                                <path d="M111 103 H209 V123 C209 136 232 140 238 158 C241 167 242 176 242 187 V296 C242 328 219 351 187 351 H133 C101 351 78 328 78 296 V187 C78 176 79 167 82 158 C88 140 111 136 111 123 Z"/>
+                            </clipPath>
+
+                        </defs>
+
+                        <!-- Shadow -->
+
+                        <ellipse cx="160" cy="362" rx="83" ry="12"
+                            fill="#96747b" opacity=".16"/>
+
+                        <!-- Notes inside the jar -->
+
+                        <g clip-path="url(#jarClip)">
+
+                            <path d="M94 248 L145 230 L160 273 L108 291 Z"
+                                fill="url(#jarPaper)" stroke="#d3bda0" stroke-width="1"/>
+
+                            <path d="M164 184 L218 198 L207 239 L153 226 Z"
+                                fill="#f3e4cd" stroke="#d4c0a7" stroke-width="1"/>
+
+                            <path d="M128 291 L184 273 L200 309 L143 327 Z"
+                                fill="#f7e9d4" stroke="#d3bda0" stroke-width="1"/>
+
+                            <path d="M173 247 L225 258 L214 285 L165 274 Z"
+                                fill="#eadbd2" stroke="#cdb6a9" stroke-width="1"/>
+
+                            <path d="M104 264 L138 252 M174 199 L207 208 M145 304 L179 292 M180 258 L211 266"
+                                fill="none" stroke="#bda68f" stroke-width="1.5" opacity=".65"/>
+
+                            <path d="M100 185 L143 170 L157 202 L113 219 Z"
+                                fill="#e8d9ed" stroke="#cbbbd5" stroke-width="1"/>
+
+                            <path d="M111 192 L139 183"
+                                fill="none" stroke="#b7a3c0" stroke-width="1.5" opacity=".7"/>
+
+                        </g>
+
+                        <!-- Main glass body -->
+
+                        <path
+                            d="M111 103 H209 V123 C209 136 232 140 238 158 C241 167 242 176 242 187 V296 C242 328 219 351 187 351 H133 C101 351 78 328 78 296 V187 C78 176 79 167 82 158 C88 140 111 136 111 123 Z"
+                            fill="url(#jarGlass)"
+                            stroke="#bd929b"
+                            stroke-width="2.4"
+                        />
+
+                        <!-- Glass reflections -->
+
+                        <path
+                            d="M95 170 C89 190 90 222 91 267"
+                            stroke="#fff"
+                            stroke-width="7"
+                            stroke-linecap="round"
+                            opacity=".65"
+                            fill="none"
+                        />
+
+                        <path
+                            d="M103 153 C98 170 98 184 99 196"
+                            stroke="#fff"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                            opacity=".6"
+                            fill="none"
+                        />
+
+                        <path
+                            d="M228 176 C232 206 231 255 226 286"
+                            stroke="#fff"
+                            stroke-width="5"
+                            stroke-linecap="round"
+                            opacity=".42"
+                            fill="none"
+                        />
+
+                        <path
+                            d="M110 329 C132 343 188 343 210 329"
+                            stroke="#fff"
+                            stroke-width="4"
+                            stroke-linecap="round"
+                            opacity=".45"
+                            fill="none"
+                        />
+
+                        <!-- Glass bottom -->
+
+                        <path
+                            d="M92 304 C104 337 126 344 160 344 C194 344 216 337 228 304"
+                            stroke="#fff"
+                            stroke-width="3"
+                            opacity=".4"
+                            fill="none"
+                        />
+
+                        <!-- Lid -->
+
+                        <rect x="100" y="69" width="120" height="40" rx="9"
+                            fill="url(#jarMetal)"
+                            stroke="#b78791"
+                            stroke-width="1.5"
+                        />
+
+                        <ellipse cx="160" cy="70" rx="60" ry="9"
+                            fill="#f6e1de"
+                            stroke="#c99da4"
+                            stroke-width="1.5"
+                        />
+
+                        <path d="M106 84 H214 M106 92 H214 M106 100 H214"
+                            stroke="#fff0eb"
+                            stroke-width="1.5"
+                            opacity=".55"
+                            fill="none"
+                        />
+
+                        <ellipse cx="160" cy="109" rx="54" ry="7"
+                            fill="#e6c6c6"
+                            stroke="#b78791"
+                            stroke-width="1.2"
+                        />
+
+                        <!-- Small glass shine on the lid -->
+
+                        <path d="M119 74 H180"
+                            stroke="#fff"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                            opacity=".65"
+                        />
+
+                    </svg>
+
+                </button>
+
+                <span class="memory-flyout" aria-hidden="true">♡</span>
+
+            </div>
+
+            <article class="memory-note" aria-live="polite">
+
+                <span class="memory-note-eyebrow">A LITTLE MEMORY</span>
+
+                <h3 class="memory-note-title">Waiting for a memory...</h3>
+
+                <p class="memory-note-text">
+                    Tap the jar and discover one of our little moments. ♡
+                </p>
+
+                <small class="memory-note-date" hidden></small>
+
+                <span class="memory-note-mark">♡</span>
+
+            </article>
+
+        </div>
+
+        <p class="memory-hint">
+            Tap the jar to pull out another memory.
+        </p>
+
+    `;
+
+    const scene = section.querySelector(".memory-scene");
+    const jar = section.querySelector(".memory-jar");
+    const note = section.querySelector(".memory-note");
+    const noteTitle = section.querySelector(".memory-note-title");
+    const noteText = section.querySelector(".memory-note-text");
+    const noteDate = section.querySelector(".memory-note-date");
+    const hint = section.querySelector(".memory-hint");
+
+    let previousIndex = -1;
+    let drawing = false;
+
+    if (!memories.length) {
+        jar.disabled = true;
+        jar.classList.add("is-empty");
+
+        noteTitle.textContent = "WAITING FOR MEMORIES";
+        noteText.textContent = "The first little memories will find their place here. ♡";
+        hint.textContent = "A little jar, waiting to be filled.";
+    } else {
+        hint.textContent = "Tap the jar to pull out another memory.";
+    }
+
+    jar.addEventListener("click", function() {
+
+        if (drawing || !memories.length) return;
+
+        drawing = true;
+        jar.disabled = true;
+
+        let index = Math.floor(Math.random() * memories.length);
+
+        // Avoid showing the same note twice in a row.
+
+        if (memories.length > 1) {
+            while (index === previousIndex) {
+                index = Math.floor(Math.random() * memories.length);
+            }
+        }
+
+        previousIndex = index;
+
+        const memory = memories[index];
+
+        scene.classList.remove("is-drawing");
+        note.classList.remove("is-visible");
+
+        // Restart the animation.
+
+        void scene.offsetWidth;
+
+        scene.classList.add("is-drawing");
+
+        setTimeout(function() {
+
+            noteTitle.textContent = memory.title && memory.body
+                ? memory.title
+                : "A LITTLE MEMORY";
+
+            noteText.textContent = String(memory.body || memory.title || "").trim();
+
+            const rawDate = memory.date || "";
+
+            if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+                const parts = rawDate.split("-").map(Number);
+
+                noteDate.textContent = new Date(
+                    parts[0],
+                    parts[1] - 1,
+                    parts[2]
+                ).toLocaleDateString("en", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
+
+            } else {
+                noteDate.textContent = rawDate;
+            }
+
+            noteDate.hidden = !rawDate;
+
+            note.classList.add("is-visible");
+
+        }, 420);
+
+        setTimeout(function() {
+            scene.classList.remove("is-drawing");
+            jar.disabled = false;
+            drawing = false;
+        }, 1100);
+
+            });
+        
+            view.replaceChildren(section);
+            view.scrollIntoView({ behavior: "smooth" });
         }
 
         function openMoment(item) {
