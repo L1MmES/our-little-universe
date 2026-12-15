@@ -382,13 +382,12 @@ jar.addEventListener("click", async function() {
 
     drawing = true;
     jar.disabled = true;
-    jar.setAttribute("aria-busy", "true");
 
     let flight = null;
 
     try {
 
-        // 1. Choose a random memory.
+        // 1. Select a random memory.
 
         let index = Math.floor(Math.random() * memories.length);
 
@@ -411,10 +410,28 @@ jar.addEventListener("click", async function() {
         ).trim();
 
         const rawDate = String(memory.date || "");
+
         const dateText = formatMemoryDate(rawDate);
 
 
-        // 2. Calculate the actual flight coordinates.
+        // 2. Shake the jar.
+
+        scene.classList.remove("is-rattling");
+        scene.classList.remove("is-opening", "is-closing");
+
+        scene.classList.add("is-rattling");
+
+        await wait(420);
+
+        scene.classList.remove("is-rattling");
+
+
+        // 3. Open the lid.
+
+        await openJarLid();
+
+
+        // 4. Measure the actual positions.
 
         const layoutRect = layout.getBoundingClientRect();
         const jarRect = jar.getBoundingClientRect();
@@ -423,37 +440,58 @@ jar.addEventListener("click", async function() {
         const paperWidth = 48;
         const paperHeight = 64;
 
-        // Starting point: the opening of the jar.
+        // The paper starts at the actual jar opening.
 
-        const startCenterX =
-            jarRect.left - layoutRect.left + jarRect.width / 2;
+        const startX =
+            jarRect.left - layoutRect.left + jarRect.width * 0.5;
 
-        const startCenterY =
-            jarRect.top - layoutRect.top + jarRect.height * 0.26;
+        const startY =
+            jarRect.top - layoutRect.top + jarRect.height * (104 / 390);
 
-        const startLeft = startCenterX - paperWidth / 2;
-        const startTop = startCenterY - paperHeight / 2;
-
-
-        // Destination: the center of the memory card.
-
-        const targetCenterX =
+        const targetX =
             noteRect.left - layoutRect.left + noteRect.width / 2;
 
-        const targetCenterY =
+        const targetY =
             noteRect.top - layoutRect.top + noteRect.height / 2;
 
-        const targetLeft = targetCenterX - paperWidth / 2;
-        const targetTop = targetCenterY - paperHeight / 2;
+        const startLeft = startX - paperWidth / 2;
+        const startTop = startY - paperHeight / 2;
+
+        const targetLeft = targetX - paperWidth / 2;
+        const targetTop = targetY - paperHeight / 2;
 
 
-        // A curved flight trajectory.
+        // 5. Calculate a different flight curve for each layout.
 
-        const middleLeft = (startLeft + targetLeft) / 2;
-        const middleTop = (startTop + targetTop) / 2 - 70;
+        const mobile = window.matchMedia("(max-width: 680px)").matches;
+
+        let controlX;
+        let controlY;
+
+        if (mobile) {
+
+            // On mobile, the paper travels in front of the jar.
+            // A slight sideways curve creates a sense of depth.
+
+            controlX = startX + jarRect.width * 0.16;
+
+            controlY = startY +
+                (targetY - startY) * 0.52 - 25;
+
+        } else {
+
+            // On desktop, the paper follows a graceful arc
+            // towards the memory card on the right.
+
+            controlX = startX + (targetX - startX) * 0.55;
+
+            controlY = Math.min(startY, targetY) -
+                Math.min(84, jarRect.height * 0.22);
+
+        }
 
 
-        // 3. Create the flying paper.
+        // 6. Create the folded paper.
 
         flight = document.createElement("div");
         flight.className = "memory-flight";
@@ -492,83 +530,74 @@ jar.addEventListener("click", async function() {
         mark.className = "memory-note-mark";
         mark.textContent = "♡";
 
-        content.append(
-            eyebrow,
-            title,
-            text,
-            date,
-            mark
-        );
-
+        content.append(eyebrow, title, text, date, mark);
         paper.append(stamp, content);
         flight.append(paper);
 
         layout.append(flight);
 
 
-        // 4. Shake the jar.
-
-        scene.classList.remove("is-open", "is-rattling");
-        scene.classList.add("is-rattling");
-
-        await wait(180);
-
-        scene.classList.remove("is-rattling");
-
-
-        // 5. Open the lid.
-
-        scene.classList.add("is-open");
-
-        await wait(320);
-
-
-        // 6. The paper flies from the jar to the note.
+        // 7. Launch the paper from the opening.
 
         const travel = flight.animate([
 
             {
                 left: `${startLeft}px`,
                 top: `${startTop}px`,
-                transform: "rotate(-12deg) scale(.82)",
                 opacity: 0,
+                transform: "translateY(12px) scale(.35) rotate(-14deg)",
                 offset: 0
             },
 
             {
-                left: `${middleLeft}px`,
-                top: `${middleTop}px`,
-                transform: "rotate(18deg) scale(1.05)",
+                left: `${startLeft}px`,
+                top: `${startTop - 25}px`,
                 opacity: 1,
-                offset: 0.55
+                transform: "translateY(0) scale(.75) rotate(-7deg)",
+                offset: .16
+            },
+
+            {
+                left: `${controlX - paperWidth / 2}px`,
+                top: `${controlY - paperHeight / 2}px`,
+                opacity: 1,
+                transform: "scale(1.12) rotate(9deg)",
+                offset: .62
             },
 
             {
                 left: `${targetLeft}px`,
                 top: `${targetTop}px`,
-                transform: "rotate(-7deg) scale(1)",
                 opacity: 1,
+                transform: "scale(1) rotate(-3deg)",
                 offset: 1
             }
 
         ], {
-            duration: 850,
-            easing: "cubic-bezier(.2,.75,.2,1)",
+
+            duration: 1100,
+
+            easing: "cubic-bezier(.22,.75,.25,1)",
+
             fill: "forwards"
+
         });
 
 
-        // Close the lid while the paper is flying.
+        // 8. Close the lid while the paper is travelling.
 
-        await wait(330);
+        await wait(280);
 
-        scene.classList.remove("is-open");
+        const closing = closeJarLid();
 
+
+        // Wait until the paper reaches the memory card.
 
         await travel.finished;
+        await closing;
 
 
-        // 7. The paper unfolds over the previous memory.
+        // 9. Unfold the paper over the old memory.
 
         flight.classList.add("is-unfolding");
 
@@ -582,7 +611,7 @@ jar.addEventListener("click", async function() {
                 top: `${targetTop}px`,
                 width: `${paperWidth}px`,
                 height: `${paperHeight}px`,
-                transform: "rotate(-7deg)"
+                transform: "rotate(-3deg)"
             },
 
             {
@@ -594,16 +623,20 @@ jar.addEventListener("click", async function() {
             }
 
         ], {
+
             duration: 620,
+
             easing: "cubic-bezier(.16,1,.3,1)",
+
             fill: "forwards"
+
         });
 
 
         await unfold.finished;
 
 
-        // 8. Transfer the new memory to the actual card.
+        // 10. Reveal the new memory underneath.
 
         noteTitle.textContent = displayTitle;
         noteText.textContent = displayText;
@@ -614,25 +647,33 @@ jar.addEventListener("click", async function() {
         note.classList.add("is-visible");
 
 
-        // 9. The flying paper dissolves into the memory card.
+        // 11. Remove the paper.
 
         const fade = flight.animate([
 
-            { opacity: 1, transform: "scale(1)" },
+            {
+                opacity: 1,
+                transform: "scale(1)"
+            },
 
-            { opacity: 0, transform: "scale(1.015)" }
+            {
+                opacity: 0,
+                transform: "scale(1.015)"
+            }
 
         ], {
+
             duration: 280,
             easing: "ease-out",
             fill: "forwards"
+
         });
 
         await fade.finished;
 
-
         flight.remove();
         flight = null;
+
 
     } catch (error) {
 
@@ -640,16 +681,21 @@ jar.addEventListener("click", async function() {
 
     } finally {
 
-        // Always restore the jar.
-
         if (flight) flight.remove();
 
-        scene.classList.remove("is-open", "is-rattling");
+        if (lidOpen) {
+            await closeJarLid();
+        }
+
+        scene.classList.remove(
+            "is-rattling",
+            "is-opening",
+            "is-closing"
+        );
 
         jar.disabled = false;
-        jar.removeAttribute("aria-busy");
-
         drawing = false;
+
     }
 
 });
