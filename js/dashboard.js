@@ -203,47 +203,47 @@
                             fill="none"
                         />
 
-                        <!-- Lid -->
+                        <!-- Animated lid -->
 
-                        <rect x="100" y="69" width="120" height="40" rx="9"
-                            fill="url(#jarMetal)"
-                            stroke="#b78791"
-                            stroke-width="1.5"
-                        />
-
-                        <ellipse cx="160" cy="70" rx="60" ry="9"
-                            fill="#f6e1de"
-                            stroke="#c99da4"
-                            stroke-width="1.5"
-                        />
-
-                        <path d="M106 84 H214 M106 92 H214 M106 100 H214"
-                            stroke="#fff0eb"
-                            stroke-width="1.5"
-                            opacity=".55"
-                            fill="none"
-                        />
-
-                        <ellipse cx="160" cy="109" rx="54" ry="7"
-                            fill="#e6c6c6"
-                            stroke="#b78791"
-                            stroke-width="1.2"
-                        />
-
-                        <!-- Small glass shine on the lid -->
-
-                        <path d="M119 74 H180"
-                            stroke="#fff"
-                            stroke-width="3"
-                            stroke-linecap="round"
-                            opacity=".65"
-                        />
+                        <g class="jar-lid">
+                        
+                            <rect x="100" y="69" width="120" height="40" rx="9"
+                                fill="url(#jarMetal)"
+                                stroke="#b78791"
+                                stroke-width="1.5"
+                            />
+                        
+                            <ellipse cx="160" cy="70" rx="60" ry="9"
+                                fill="#f6e1de"
+                                stroke="#c99da4"
+                                stroke-width="1.5"
+                            />
+                        
+                            <path d="M106 84 H214 M106 92 H214 M106 100 H214"
+                                stroke="#fff0eb"
+                                stroke-width="1.5"
+                                opacity=".55"
+                                fill="none"
+                            />
+                        
+                            <ellipse cx="160" cy="109" rx="54" ry="7"
+                                fill="#e6c6c6"
+                                stroke="#b78791"
+                                stroke-width="1.2"
+                            />
+                        
+                            <path d="M119 74 H180"
+                                stroke="#fff"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                                opacity=".65"
+                            />
+                        
+                        </g>
 
                     </svg>
 
                 </button>
-
-                <span class="memory-flyout" aria-hidden="true">♡</span>
 
             </div>
 
@@ -274,6 +274,7 @@
     const scene = section.querySelector(".memory-scene");
     const jar = section.querySelector(".memory-jar");
     const note = section.querySelector(".memory-note");
+    const layout = section.querySelector(".memory-layout");
     const noteTitle = section.querySelector(".memory-note-title");
     const noteText = section.querySelector(".memory-note-text");
     const noteDate = section.querySelector(".memory-note-date");
@@ -293,16 +294,48 @@
         hint.textContent = "Tap the jar to pull out another memory.";
     }
 
-    jar.addEventListener("click", function() {
+    function wait(ms) {
+    return new Promise(function(resolve) {
+        setTimeout(resolve, ms);
+    });
+}
 
-        if (drawing || !memories.length) return;
+function formatMemoryDate(value) {
+    if (!value) return "";
 
-        drawing = true;
-        jar.disabled = true;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        const parts = value.split("-").map(Number);
+
+        return new Date(
+            parts[0],
+            parts[1] - 1,
+            parts[2]
+        ).toLocaleDateString("en", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    return value;
+}
+
+
+jar.addEventListener("click", async function() {
+
+    if (drawing || !memories.length) return;
+
+    drawing = true;
+    jar.disabled = true;
+    jar.setAttribute("aria-busy", "true");
+
+    let flight = null;
+
+    try {
+
+        // 1. Choose a random memory.
 
         let index = Math.floor(Math.random() * memories.length);
-
-        // Avoid showing the same note twice in a row.
 
         if (memories.length > 1) {
             while (index === previousIndex) {
@@ -314,55 +347,257 @@
 
         const memory = memories[index];
 
-        scene.classList.remove("is-drawing");
-        note.classList.remove("is-visible");
+        const displayTitle = memory.title && memory.body
+            ? memory.title
+            : "A LITTLE MEMORY";
 
-        // Restart the animation.
+        const displayText = String(
+            memory.body || memory.title || ""
+        ).trim();
 
-        void scene.offsetWidth;
+        const rawDate = String(memory.date || "");
+        const dateText = formatMemoryDate(rawDate);
 
-        scene.classList.add("is-drawing");
 
-        setTimeout(function() {
+        // 2. Calculate the actual flight coordinates.
 
-            noteTitle.textContent = memory.title && memory.body
-                ? memory.title
-                : "A LITTLE MEMORY";
+        const layoutRect = layout.getBoundingClientRect();
+        const jarRect = jar.getBoundingClientRect();
+        const noteRect = note.getBoundingClientRect();
 
-            noteText.textContent = String(memory.body || memory.title || "").trim();
+        const paperWidth = 48;
+        const paperHeight = 64;
 
-            const rawDate = memory.date || "";
+        // Starting point: the opening of the jar.
 
-            if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-                const parts = rawDate.split("-").map(Number);
+        const startCenterX =
+            jarRect.left - layoutRect.left + jarRect.width / 2;
 
-                noteDate.textContent = new Date(
-                    parts[0],
-                    parts[1] - 1,
-                    parts[2]
-                ).toLocaleDateString("en", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric"
-                });
+        const startCenterY =
+            jarRect.top - layoutRect.top + jarRect.height * 0.26;
 
-            } else {
-                noteDate.textContent = rawDate;
+        const startLeft = startCenterX - paperWidth / 2;
+        const startTop = startCenterY - paperHeight / 2;
+
+
+        // Destination: the center of the memory card.
+
+        const targetCenterX =
+            noteRect.left - layoutRect.left + noteRect.width / 2;
+
+        const targetCenterY =
+            noteRect.top - layoutRect.top + noteRect.height / 2;
+
+        const targetLeft = targetCenterX - paperWidth / 2;
+        const targetTop = targetCenterY - paperHeight / 2;
+
+
+        // A curved flight trajectory.
+
+        const middleLeft = (startLeft + targetLeft) / 2;
+        const middleTop = (startTop + targetTop) / 2 - 70;
+
+
+        // 3. Create the flying paper.
+
+        flight = document.createElement("div");
+        flight.className = "memory-flight";
+
+        flight.style.left = `${startLeft}px`;
+        flight.style.top = `${startTop}px`;
+
+        const paper = document.createElement("div");
+        paper.className = "memory-flight-paper";
+
+        const stamp = document.createElement("span");
+        stamp.className = "memory-flight-stamp";
+        stamp.textContent = "♡";
+
+        const content = document.createElement("div");
+        content.className = "memory-flight-content";
+
+        const eyebrow = document.createElement("span");
+        eyebrow.className = "memory-note-eyebrow";
+        eyebrow.textContent = "A LITTLE MEMORY";
+
+        const title = document.createElement("h3");
+        title.className = "memory-note-title";
+        title.textContent = displayTitle;
+
+        const text = document.createElement("p");
+        text.className = "memory-note-text";
+        text.textContent = displayText;
+
+        const date = document.createElement("small");
+        date.className = "memory-note-date";
+        date.textContent = dateText;
+        date.hidden = !rawDate;
+
+        const mark = document.createElement("span");
+        mark.className = "memory-note-mark";
+        mark.textContent = "♡";
+
+        content.append(
+            eyebrow,
+            title,
+            text,
+            date,
+            mark
+        );
+
+        paper.append(stamp, content);
+        flight.append(paper);
+
+        layout.append(flight);
+
+
+        // 4. Shake the jar.
+
+        scene.classList.remove("is-open", "is-rattling");
+        scene.classList.add("is-rattling");
+
+        await wait(180);
+
+        scene.classList.remove("is-rattling");
+
+
+        // 5. Open the lid.
+
+        scene.classList.add("is-open");
+
+        await wait(320);
+
+
+        // 6. The paper flies from the jar to the note.
+
+        const travel = flight.animate([
+
+            {
+                left: `${startLeft}px`,
+                top: `${startTop}px`,
+                transform: "rotate(-12deg) scale(.82)",
+                opacity: 0,
+                offset: 0
+            },
+
+            {
+                left: `${middleLeft}px`,
+                top: `${middleTop}px`,
+                transform: "rotate(18deg) scale(1.05)",
+                opacity: 1,
+                offset: 0.55
+            },
+
+            {
+                left: `${targetLeft}px`,
+                top: `${targetTop}px`,
+                transform: "rotate(-7deg) scale(1)",
+                opacity: 1,
+                offset: 1
             }
 
-            noteDate.hidden = !rawDate;
+        ], {
+            duration: 850,
+            easing: "cubic-bezier(.2,.75,.2,1)",
+            fill: "forwards"
+        });
 
-            note.classList.add("is-visible");
 
-        }, 420);
+        // Close the lid while the paper is flying.
 
-        setTimeout(function() {
-            scene.classList.remove("is-drawing");
-            jar.disabled = false;
-            drawing = false;
-        }, 1100);
+        await wait(330);
 
-            });
+        scene.classList.remove("is-open");
+
+
+        await travel.finished;
+
+
+        // 7. The paper unfolds over the previous memory.
+
+        flight.classList.add("is-unfolding");
+
+        const cardLeft = noteRect.left - layoutRect.left;
+        const cardTop = noteRect.top - layoutRect.top;
+
+        const unfold = flight.animate([
+
+            {
+                left: `${targetLeft}px`,
+                top: `${targetTop}px`,
+                width: `${paperWidth}px`,
+                height: `${paperHeight}px`,
+                transform: "rotate(-7deg)"
+            },
+
+            {
+                left: `${cardLeft}px`,
+                top: `${cardTop}px`,
+                width: `${noteRect.width}px`,
+                height: `${noteRect.height}px`,
+                transform: "rotate(0deg)"
+            }
+
+        ], {
+            duration: 620,
+            easing: "cubic-bezier(.16,1,.3,1)",
+            fill: "forwards"
+        });
+
+
+        await unfold.finished;
+
+
+        // 8. Transfer the new memory to the actual card.
+
+        noteTitle.textContent = displayTitle;
+        noteText.textContent = displayText;
+
+        noteDate.textContent = dateText;
+        noteDate.hidden = !rawDate;
+
+        note.classList.add("is-visible");
+
+
+        // 9. The flying paper dissolves into the memory card.
+
+        const fade = flight.animate([
+
+            { opacity: 1, transform: "scale(1)" },
+
+            { opacity: 0, transform: "scale(1.015)" }
+
+        ], {
+            duration: 280,
+            easing: "ease-out",
+            fill: "forwards"
+        });
+
+        await fade.finished;
+
+
+        flight.remove();
+        flight = null;
+
+    } catch (error) {
+
+        console.error("Memory animation error:", error);
+
+    } finally {
+
+        // Always restore the jar.
+
+        if (flight) flight.remove();
+
+        scene.classList.remove("is-open", "is-rattling");
+
+        jar.disabled = false;
+        jar.removeAttribute("aria-busy");
+
+        drawing = false;
+    }
+
+});
         
             view.replaceChildren(section);
             view.scrollIntoView({ behavior: "smooth" });
