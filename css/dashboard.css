@@ -777,3 +777,40 @@ header,main,footer{opacity:0;transition:opacity .8s}
 .memory-layout {
     isolation: isolate;
 }
+
+/* Smooth jar lid */
+
+.jar-lid {
+    transform-box: fill-box;
+    transform-origin: center center;
+    transform: translate(0, 0) rotate(0deg);
+    transition: transform .68s cubic-bezier(.22,.78,.2,1);
+}
+
+.memory-scene.is-opening .jar-lid {
+    animation: none;
+    transform: translate(-47px, -23px) rotate(-5deg);
+}
+
+.memory-scene.is-closing .jar-lid {
+    animation: none;
+    transform: translate(0, 0) rotate(0deg);
+    transition-duration: .78s;
+    transition-timing-function: cubic-bezier(.22,.72,.25,1);
+}
+
+/* Exact landing alignment */
+
+.memory-note,
+.memory-note.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+/* Flight rendering */
+
+.memory-flight {
+    transform-origin: center center;
+    will-change: left, top, width, height, opacity, transform;
+}
