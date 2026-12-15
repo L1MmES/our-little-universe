@@ -155,6 +155,31 @@
                             stroke-width="2.4"
                         />
 
+                        <!-- Open jar rim -->
+
+                        <ellipse cx="160" cy="104" rx="49" ry="8"
+                            fill="#d8b1b5"
+                            stroke="#bd929b"
+                            stroke-width="1.5"
+                        />
+                        
+                        <ellipse cx="160" cy="102" rx="40" ry="5"
+                            fill="#80616e"
+                            opacity=".9"
+                        />
+                        
+                        <ellipse cx="160" cy="101" rx="34" ry="3"
+                            fill="#59434d"
+                            opacity=".9"
+                        />
+                        
+                        <path d="M115 104 Q160 113 205 104"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="1.5"
+                            opacity=".5"
+                        />
+
                         <!-- Glass reflections -->
 
                         <path
