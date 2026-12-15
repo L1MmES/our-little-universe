@@ -183,6 +183,7 @@
             return envelope;
           });
           $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
+          [...$("view").children].forEach((el, i) => el.style.setProperty("--i", i));
           $("view").scrollIntoView({ behavior: "smooth" });
         }
         
