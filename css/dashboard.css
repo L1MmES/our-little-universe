@@ -186,3 +186,19 @@ header,main,footer{opacity:0;transition:opacity .8s}
 #view[data-type="timeline"] .item{cursor:pointer;transition:box-shadow .25s}
 #view[data-type="timeline"] .item:hover{box-shadow:0 12px 30px #5a3c4618}
 .letter img{display:block;width:100%;border-radius:12px;margin-top:14px}
+
+.plan-form{display:flex;gap:10px}
+.plan-form input{flex:1;min-width:0;padding:14px;border:1px solid #e2cfd5;border-radius:12px;background:#fff;
+  color:#51444b;font:16px Georgia,serif;outline:none}
+.plan-form input:focus{border-color:#c4788c}
+.plan-form button,.plan-actions button{padding:9px 16px;border:1px solid #ddcbd0;border-radius:20px;background:#fff;
+  color:#80616e;font:14px Georgia,serif;cursor:pointer}
+.plan-form button{border-color:#987783;background:#987783;color:#fff}
+.plan-form button:disabled,.plan-actions button:disabled{opacity:.5;cursor:wait}
+.plan small{color:#b18c99;letter-spacing:1px}
+.plan p{margin:6px 0 14px;font-size:18px}
+.plan-actions{display:flex;gap:8px;flex-wrap:wrap}
+.plan.completed small::after{content:" · ✓";color:#6a9b7a}
+.plan.completed p{color:#9b8990;text-decoration:line-through}
+.plan.cancelled{opacity:.55}
+.plan.cancelled p{text-decoration:line-through}
