@@ -322,18 +322,18 @@
             scene.classList.remove("is-closing");
             scene.classList.add("is-opening");
         
-            await wait(560);
+            await wait(700);
         }
         
         async function closeJarLid() {
             if (!lidOpen) return;
         
-            scene.classList.add("is-closing");
             scene.classList.remove("is-opening");
+            scene.classList.add("is-closing");
         
             lidOpen = false;
         
-            await wait(440);
+            await wait(800);
         
             scene.classList.remove("is-closing");
         }
@@ -465,29 +465,99 @@ jar.addEventListener("click", async function() {
 
         const mobile = window.matchMedia("(max-width: 680px)").matches;
 
-        let controlX;
-        let controlY;
-
+        const points = [{ x: startX, y: startY }];
+        
+        function cubicPoint(p0, p1, p2, p3, t) {
+            const u = 1 - t;
+        
+            return {
+                x: u * u * u * p0.x +
+                    3 * u * u * t * p1.x +
+                    3 * u * t * t * p2.x +
+                    t * t * t * p3.x,
+        
+                y: u * u * u * p0.y +
+                    3 * u * u * t * p1.y +
+                    3 * u * t * t * p2.y +
+                    t * t * t * p3.y
+            };
+        }
+        
+        function addCurve(p0, p1, p2, p3, steps) {
+            for (let i = 1; i <= steps; i++) {
+                points.push(cubicPoint(p0, p1, p2, p3, i / steps));
+            }
+        }
+        
+        const start = { x: startX, y: startY };
+        const target = { x: targetX, y: targetY };
+        
         if (mobile) {
-
-            // On mobile, the paper travels in front of the jar.
-            // A slight sideways curve creates a sense of depth.
-
-            controlX = startX + jarRect.width * 0.16;
-
-            controlY = startY +
-                (targetY - startY) * 0.52 - 25;
-
+            const sideX = Math.max(
+                startX + 12,
+                Math.min(
+                    layoutRect.width - paperWidth / 2 - 8,
+                    jarRect.left - layoutRect.left + jarRect.width * 0.88
+                )
+            );
+        
+            const upper = {
+                x: sideX,
+                y: Math.max(14, startY - 55)
+            };
+        
+            const lower = {
+                x: sideX,
+                y: jarRect.bottom - layoutRect.top + paperHeight / 2 + 18
+            };
+        
+            // Сначала заметка поднимается, затем обходит банку справа.
+            addCurve(
+                start,
+                { x: startX, y: startY - 95 },
+                { x: sideX, y: startY - 110 },
+                upper,
+                14
+            );
+        
+            // Спускается вдоль внешней стороны банки.
+            addCurve(
+                upper,
+                { x: sideX + 10, y: upper.y + 75 },
+                { x: sideX + 10, y: lower.y - 75 },
+                lower,
+                16
+            );
+        
+            // Обходит дно банки и мягко направляется к карточке.
+            addCurve(
+                lower,
+                { x: sideX, y: lower.y + 70 },
+                { x: targetX, y: targetY - 75 },
+                target,
+                16
+            );
+        
         } else {
-
-            // On desktop, the paper follows a graceful arc
-            // towards the memory card on the right.
-
-            controlX = startX + (targetX - startX) * 0.55;
-
-            controlY = Math.min(startY, targetY) -
-                Math.min(84, jarRect.height * 0.22);
-
+            const controlX = startX + (targetX - startX) * 0.55;
+        
+            const controlY = Math.min(startY, targetY) -
+                Math.min(90, jarRect.height * 0.23);
+        
+            for (let i = 1; i <= 36; i++) {
+                const t = i / 36;
+                const u = 1 - t;
+        
+                points.push({
+                    x: u * u * startX +
+                        2 * u * t * controlX +
+                        t * t * targetX,
+        
+                    y: u * u * startY +
+                        2 * u * t * controlY +
+                        t * t * targetY
+                });
+            }
         }
 
 
@@ -539,48 +609,26 @@ jar.addEventListener("click", async function() {
 
         // 7. Launch the paper from the opening.
 
-        const travel = flight.animate([
-
-            {
-                left: `${startLeft}px`,
-                top: `${startTop}px`,
-                opacity: 0,
-                transform: "translateY(12px) scale(.35) rotate(-14deg)",
-                offset: 0
-            },
-
-            {
-                left: `${startLeft}px`,
-                top: `${startTop - 25}px`,
-                opacity: 1,
-                transform: "translateY(0) scale(.75) rotate(-7deg)",
-                offset: .16
-            },
-
-            {
-                left: `${controlX - paperWidth / 2}px`,
-                top: `${controlY - paperHeight / 2}px`,
-                opacity: 1,
-                transform: "scale(1.12) rotate(9deg)",
-                offset: .62
-            },
-
-            {
-                left: `${targetLeft}px`,
-                top: `${targetTop}px`,
-                opacity: 1,
-                transform: "scale(1) rotate(-3deg)",
-                offset: 1
-            }
-
-        ], {
-
-            duration: 1100,
-
-            easing: "cubic-bezier(.22,.75,.25,1)",
-
+        const flightKeyframes = points.map(function(point, index) {
+            const progress = index / (points.length - 1);
+        
+            const scale = 0.46 + 0.54 * Math.min(1, progress * 3.5);
+            const lift = 12 * (1 - Math.min(1, progress * 7));
+            const rotation = -11 + 8 * Math.sin(progress * Math.PI) + 8 * progress;
+        
+            return {
+                left: `${point.x - paperWidth / 2}px`,
+                top: `${point.y - paperHeight / 2}px`,
+                opacity: Math.min(1, progress / 0.08),
+                transform: `translateY(${lift}px) scale(${scale}) rotate(${rotation}deg)`,
+                offset: progress
+            };
+        });
+        
+        const travel = flight.animate(flightKeyframes, {
+            duration: mobile ? 1850 : 1450,
+            easing: "linear",
             fill: "forwards"
-
         });
 
 
@@ -599,80 +647,47 @@ jar.addEventListener("click", async function() {
 
         // 9. Unfold the paper over the old memory.
 
-        flight.classList.add("is-unfolding");
+flight.classList.add("is-unfolding");
 
-        const cardLeft = noteRect.left - layoutRect.left;
-        const cardTop = noteRect.top - layoutRect.top;
+const cardLeft = noteRect.left - layoutRect.left;
+const cardTop = noteRect.top - layoutRect.top;
 
-        const unfold = flight.animate([
+const unfold = flight.animate([
+    {
+        left: `${targetLeft}px`,
+        top: `${targetTop}px`,
+        width: `${paperWidth}px`,
+        height: `${paperHeight}px`,
+        transform: "rotate(-3deg) scale(1)"
+    },
 
-            {
-                left: `${targetLeft}px`,
-                top: `${targetTop}px`,
-                width: `${paperWidth}px`,
-                height: `${paperHeight}px`,
-                transform: "rotate(-3deg)"
-            },
+    {
+        left: `${cardLeft}px`,
+        top: `${cardTop}px`,
+        width: `${noteRect.width}px`,
+        height: `${noteRect.height}px`,
+        transform: "rotate(0deg) scale(1)"
+    }
+], {
+    duration: 680,
+    easing: "cubic-bezier(.22,.75,.25,1)",
+    fill: "forwards"
+});
 
-            {
-                left: `${cardLeft}px`,
-                top: `${cardTop}px`,
-                width: `${noteRect.width}px`,
-                height: `${noteRect.height}px`,
-                transform: "rotate(0deg)"
-            }
+await unfold.finished;
 
-        ], {
+// 10. Незаметная передача содержимого карточке.
 
-            duration: 620,
+noteTitle.textContent = displayTitle;
+noteText.textContent = displayText;
 
-            easing: "cubic-bezier(.16,1,.3,1)",
+noteDate.textContent = dateText;
+noteDate.hidden = !rawDate;
 
-            fill: "forwards"
-
-        });
-
-
-        await unfold.finished;
-
-
-        // 10. Reveal the new memory underneath.
-
-        noteTitle.textContent = displayTitle;
-        noteText.textContent = displayText;
-
-        noteDate.textContent = dateText;
-        noteDate.hidden = !rawDate;
-
-        note.classList.add("is-visible");
-
-
-        // 11. Remove the paper.
-
-        const fade = flight.animate([
-
-            {
-                opacity: 1,
-                transform: "scale(1)"
-            },
-
-            {
-                opacity: 0,
-                transform: "scale(1.015)"
-            }
-
-        ], {
-
-            duration: 280,
-            easing: "ease-out",
-            fill: "forwards"
-
-        });
-
-        await fade.finished;
-
-        flight.remove();
-        flight = null;
+// Убираем летящую бумагу сразу после передачи содержимого.
+// Никакого дополнительного появления второй карточки.
+flight.remove();
+flight = null;
 
 
     } catch (error) {
