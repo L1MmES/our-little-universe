@@ -24,7 +24,7 @@
         }
 
         function show(type) {
-        $("view").dataset.type = type;
+        if (type !== "future") $("view").dataset.type = type;
                 
         if (type === "letter") return showLetters();
         if (type === "future") return showFuture();
@@ -105,7 +105,11 @@
           const view = $("view");
           if (scroll) view.scrollIntoView({ behavior: "smooth" });
           try {
-            const { me, plans } = await api("/api/plans");
+            if (scroll) view.classList.add("fading");
+                const [{ me, plans }] = await Promise.all([
+                api("/api/plans"),
+                new Promise(r => setTimeout(r, scroll ? 250 : 0))
+            ]);
         
             const form = document.createElement("form");
             form.className = "plan-form";
@@ -157,10 +161,15 @@
               return row;
             });
         
+            view.dataset.type = "future";
             view.replaceChildren(form, ...(list.length ? list : ["Поки тут порожньо. Додай перше бажання ♡"]));
+            view.classList.remove("fading");
+                  
           } catch {
-            view.replaceChildren("Не вдалося завантажити ♡");
-          }
+                  view.dataset.type = "future";
+                  view.replaceChildren("Не вдалося завантажити ♡");
+                  view.classList.remove("fading");
+                }
         }
 
         function showLetters() {
