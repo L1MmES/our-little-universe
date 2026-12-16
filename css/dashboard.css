@@ -853,12 +853,13 @@ header,main,footer{opacity:0;transition:opacity .8s}
     width: 100%;
     min-width: 0;
     height: max-content;
-    align-self: center;
+    align-self: start;
+    margin-top: 42px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0;
+    gap: 10px;
 }
 
 .memory-note-stack .memory-hint {
@@ -866,17 +867,7 @@ header,main,footer{opacity:0;transition:opacity .8s}
     inset: auto;
     width: 100%;
     margin: 0;
-    padding: 0;
     text-align: center;
-
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-
-    transition:
-        max-height 400ms ease,
-        opacity 350ms ease,
-        margin 400ms ease;
 }
 
 .memory-note-stack .memory-hint.is-revealed {
@@ -887,6 +878,13 @@ header,main,footer{opacity:0;transition:opacity .8s}
 
 .memory-note-stack .memory-note {
     width: 100%;
+    margin-top: 0;
+}
+
+@media (max-width: 680px) {
+    .memory-note-stack {
+        margin-top: 0;
+    }
 }
 
 /* Prevent horizontal overflow during animations on mobile */
