@@ -872,3 +872,18 @@ header,main,footer{opacity:0;transition:opacity .8s}
 .memory-note-stack .memory-note {
     width: 100%;
 }
+
+/* Prevent horizontal overflow during animations on mobile */
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+@supports not (overflow-x: clip) {
+    html,
+    body {
+        overflow-x: hidden;
+    }
+}
