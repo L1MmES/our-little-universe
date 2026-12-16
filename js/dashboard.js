@@ -376,12 +376,12 @@ function formatMemoryDate(value) {
 }
 
 
-function smokeAway() {
-    note.classList.add("is-smoking");
+function smokeAway(count = 16, dissolve = true) {
+    if (dissolve) note.classList.add("is-smoking");
     const l = layout.getBoundingClientRect();
     const n = note.getBoundingClientRect();
 
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < count; i++) {
         const puff = document.createElement("i");
         puff.className = "smoke";
         puff.style.left = `${n.left - l.left + Math.random() * n.width}px`;
@@ -646,7 +646,7 @@ jar.addEventListener("click", async function() {
         
             // сколько записки ещё ниже края горлышка: это скрываем
             const below = point.y + lift + paperHeight * scale / 2 - startY;
-            const cut = below > 0 ? Math.min(paperHeight, below / scale) : -30;
+            const cut = index <= rise.length + 1 && below > 0 ? Math.min(paperHeight, below / scale) : -30;
         
             return {
                 left: `${point.x - paperWidth / 2}px`,
@@ -682,22 +682,34 @@ jar.addEventListener("click", async function() {
         await closing;
 
 
-// 9. Настоящая карточка проявляется там, где села записка
+// 9. Новая записка проявляется под дымком
+note.classList.remove("is-smoking");
+note.classList.add("is-hidden");
 noteTitle.textContent = displayTitle;
 noteText.textContent = displayText;
 noteDate.textContent = dateText;
 noteDate.hidden = !rawDate;
 
-note.classList.remove("is-smoking");
-flight.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" });
+const nr = note.getBoundingClientRect();
+const lr = layout.getBoundingClientRect();
+const cx = nr.left - lr.left + nr.width / 2;
+const cy = nr.top - lr.top + nr.height / 2;
 
-await note.animate([
-    { clipPath: "inset(41% 45% 41% 45% round 6px)", opacity: .2 },
-    { clipPath: "inset(0% 0% 0% 0% round 5px)", opacity: 1 }
-], { duration: 650, easing: "cubic-bezier(.22,.75,.25,1)" }).finished;
+await flight.animate([
+    { left: `${targetLeft}px`, top: `${targetTop}px` },
+    { left: `${cx - paperWidth / 2}px`, top: `${cy - paperHeight / 2}px` }
+], { duration: 260, easing: "ease-out", fill: "forwards" }).finished;
 
+smokeAway(10, false);
+note.classList.remove("is-hidden");
+note.classList.add("is-arriving");
+flight.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: "forwards" });
+
+await wait(900);
+note.classList.remove("is-arriving");
 flight.remove();
 flight = null;
+            
 note.classList.remove("is-smoking");
 
 
@@ -706,10 +718,11 @@ note.classList.remove("is-smoking");
         console.error("Memory animation error:", error);
 
     } finally {
-
+        
         if (flight) flight.remove();
         layout.classList.remove("is-transferring");
         note.classList.remove("is-smoking");
+        note.classList.remove("is-smoking", "is-hidden", "is-arriving");
 
         if (lidOpen) {
             await closeJarLid();
@@ -727,31 +740,11 @@ note.classList.remove("is-smoking");
     }
 
 });
-        function lockNoteHeight() {
-            const keep = [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden];
-            note.style.minHeight = "";
-            let max = note.offsetHeight;
-            for (const m of memories) {
-                noteTitle.textContent = m.title && m.body ? m.title : "A LITTLE MEMORY";
-                noteText.textContent = String(m.body || m.title || "").trim();
-                noteDate.textContent = formatMemoryDate(String(m.date || ""));
-                noteDate.hidden = !m.date;
-                max = Math.max(max, note.offsetHeight);
-            }
-            [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden] = keep;
-            note.style.minHeight = max + "px";
-        }
         
-        let resizeTimer;
-        addEventListener("resize", () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => { if (section.isConnected && !drawing) lockNoteHeight(); }, 200);
-        });
+        
         
         view.replaceChildren(section);
-        lockNoteHeight();
         view.scrollIntoView({ behavior: "smooth" });
-        }
 
         function openMoment(item) {
           const dialog = document.createElement("dialog");
