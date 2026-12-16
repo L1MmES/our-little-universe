@@ -346,7 +346,7 @@
         noteText.textContent = "The first little memories will find their place here. ♡";
         hint.textContent = "A little jar, waiting to be filled.";
     } else {
-        hint.textContent = "Щоб дістати щеспогад - натисни знову.";
+        hint.textContent = "Щоб дістати ще спогад - натисни знову.";
     }
 
 function formatMemoryDate(value) {
