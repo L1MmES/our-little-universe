@@ -772,19 +772,62 @@ note.classList.remove("is-smoking");
         
         
         function reserveSpace() {
-            const keep = [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden];
-            layout.style.minHeight = "";
-            const margin = parseFloat(getComputedStyle(note).marginTop) || 0;
-            let max = layout.offsetHeight;
+            const keep = {
+                title: noteTitle.textContent,
+                text: noteText.textContent,
+                date: noteDate.textContent,
+                dateHidden: noteDate.hidden,
+                hintRevealed: hint.classList.contains("is-revealed")
+            };
+        
+            const noteStack = note.parentElement;
+            const mobile = window.matchMedia("(max-width: 680px)").matches;
+        
+            const sceneHeight = scene.getBoundingClientRect().height;
+            const stackMargin = parseFloat(getComputedStyle(noteStack).marginTop) || 0;
+        
+            // Temporarily reveal the hint to include its height in measurements.
+            const hintTransition = hint.style.transition;
+        
+            if (memories.length) {
+                hint.style.transition = "none";
+                hint.classList.add("is-revealed");
+                void hint.offsetHeight;
+            }
+        
+            let maxStackHeight = noteStack.offsetHeight + stackMargin;
+        
             for (const m of memories) {
                 noteTitle.textContent = m.title && m.body ? m.title : "A LITTLE MEMORY";
                 noteText.textContent = String(m.body || m.title || "").trim();
                 noteDate.textContent = formatMemoryDate(String(m.date || ""));
                 noteDate.hidden = !m.date;
-                max = Math.max(max, note.offsetHeight + margin);
+        
+                maxStackHeight = Math.max(
+                    maxStackHeight,
+                    noteStack.offsetHeight + stackMargin
+                );
             }
-            [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden] = keep;
-            layout.style.minHeight = max + "px";
+        
+            // Restore the displayed memory.
+            noteTitle.textContent = keep.title;
+            noteText.textContent = keep.text;
+            noteDate.textContent = keep.date;
+            noteDate.hidden = keep.dateHidden;
+        
+            if (!keep.hintRevealed) {
+                hint.classList.remove("is-revealed");
+            }
+        
+            hint.style.transition = hintTransition;
+        
+            // Desktop: jar and note are side by side.
+            // Mobile: jar and note are stacked vertically.
+            const requiredHeight = mobile
+                ? sceneHeight + maxStackHeight
+                : Math.max(sceneHeight, maxStackHeight);
+        
+            layout.style.minHeight = Math.ceil(requiredHeight) + "px";
         }
         
         let resizeTimer;
