@@ -305,6 +305,16 @@
     const noteDate = section.querySelector(".memory-note-date");
     const hint = section.querySelector(".memory-hint");
 
+        
+        if (hint) {
+            const noteStack = document.createElement("div");
+            noteStack.className = "memory-note-stack";
+        
+            note.parentNode.insertBefore(noteStack, note);
+            noteStack.appendChild(hint);
+            noteStack.appendChild(note);
+        }
+
     let previousIndex = -1;
     let drawing = false;
 
@@ -679,10 +689,31 @@ jar.addEventListener("click", async function() {
 // 9. Новая записка проявляется под дымком
 note.classList.remove("is-smoking");
 note.classList.add("is-hidden");
+
+const hintTopBefore = hint ? hint.getBoundingClientRect().top : null;
+
 noteTitle.textContent = displayTitle;
 noteText.textContent = displayText;
 noteDate.textContent = dateText;
 noteDate.hidden = !rawDate;
+
+if (hint && hintTopBefore !== null) {
+    const hintTopAfter = hint.getBoundingClientRect().top;
+    const shift = hintTopBefore - hintTopAfter;
+
+    if (Math.abs(shift) > 1) {
+        hint.animate(
+            [
+                { transform: `translateY(${shift}px)` },
+                { transform: "translateY(0)" }
+            ],
+            {
+                duration: 420,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+            }
+        );
+    }
+}
 
 const nr = note.getBoundingClientRect();
 const lr = layout.getBoundingClientRect();
