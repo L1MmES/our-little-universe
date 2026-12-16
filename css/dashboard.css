@@ -819,12 +819,6 @@ header,main,footer{opacity:0;transition:opacity .8s}
     will-change: left, top, width, height, opacity, transform;
 }
 
-.memory-note.is-smoking{animation:note-smoke .95s ease-in forwards;pointer-events:none}
-@keyframes note-smoke{
-  0%{opacity:1;filter:blur(0)}
-  60%{opacity:.45;filter:blur(5px)}
-  100%{opacity:0;filter:blur(14px)}
-}
 .smoke{position:absolute;z-index:4;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;pointer-events:none;opacity:0;
   background:radial-gradient(circle,#e3cfd4f2 0%,#cdb3ba99 42%,transparent 70%);filter:blur(9px);
   animation:puff 1.3s ease-out forwards;animation-delay:var(--d)}
@@ -833,3 +827,21 @@ header,main,footer{opacity:0;transition:opacity .8s}
   30%{opacity:.95}
   100%{opacity:0;transform:translate(var(--x),-90px) scale(2)}
 }
+
+.memory-note.is-smoking{animation:note-smoke .95s ease-in forwards;pointer-events:none}
+@keyframes note-smoke{
+  0%{opacity:1;filter:blur(0);transform:scale(1)}
+  100%{opacity:0;filter:blur(14px);transform:scale(.88)}
+}
+.memory-note.is-hidden{opacity:0}
+.memory-note.is-arriving{animation:note-arrive .9s ease-out both}
+@keyframes note-arrive{
+  from{opacity:0;filter:blur(8px);transform:scale(.94)}
+  to{opacity:1;filter:none;transform:none}
+}
+.smoke{z-index:25}
+
+/* банка не двигается, карточка растёт вниз по своему тексту */
+.memory-layout{align-items:start}
+.memory-layout .memory-note{align-self:start;min-height:140px;margin-top:70px}
+@media (max-width:680px){.memory-layout .memory-note{margin-top:0}}
