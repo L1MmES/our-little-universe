@@ -640,13 +640,13 @@ jar.addEventListener("click", async function() {
         
             // сколько записки ещё ниже края горлышка: это скрываем
             const below = point.y + lift + paperHeight * scale / 2 - startY;
-            const cut = index <= rise.length + 1 && below > 0 ? Math.min(paperHeight, below / scale) : -30;
+            const cut = index <= rise.length + 1 && below > 0 ? Math.min(paperHeight, below / scale) : -60;
         
             return {
                 left: `${point.x - paperWidth / 2}px`,
                 top: `${point.y - paperHeight / 2}px`,
                 opacity: 1,
-                clipPath: `inset(-30px -30px ${cut}px -30px)`,
+                clipPath: `inset(-60px -60px ${cut}px -60px)`,
                 transform: `translateY(${lift}px) scale(${scale}) rotate(${rotation}deg)`,
                 offset: progress
             };
@@ -736,8 +736,30 @@ note.classList.remove("is-smoking");
 });
         
         
+        function reserveSpace() {
+            const keep = [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden];
+            layout.style.minHeight = "";
+            const margin = parseFloat(getComputedStyle(note).marginTop) || 0;
+            let max = layout.offsetHeight;
+            for (const m of memories) {
+                noteTitle.textContent = m.title && m.body ? m.title : "A LITTLE MEMORY";
+                noteText.textContent = String(m.body || m.title || "").trim();
+                noteDate.textContent = formatMemoryDate(String(m.date || ""));
+                noteDate.hidden = !m.date;
+                max = Math.max(max, note.offsetHeight + margin);
+            }
+            [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden] = keep;
+            layout.style.minHeight = max + "px";
+        }
+        
+        let resizeTimer;
+        addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => { if (section.isConnected && !drawing) reserveSpace(); }, 200);
+        });
         
         view.replaceChildren(section);
+        reserveSpace();
         view.scrollIntoView({ behavior: "smooth" });
 
         }
