@@ -772,6 +772,14 @@ note.classList.remove("is-smoking");
         
         
         function reserveSpace() {
+
+        // Mobile: use the actual content height.
+        // Do not temporarily reveal the hint during measurements.
+        if (window.matchMedia("(max-width: 680px)").matches) {
+           layout.style.minHeight = "";
+           return;
+         }
+                
             const keep = {
                 title: noteTitle.textContent,
                 text: noteText.textContent,
