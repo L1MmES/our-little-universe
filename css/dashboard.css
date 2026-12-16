@@ -319,8 +319,10 @@ header,main,footer{opacity:0;transition:opacity .8s}
     overflow: visible;
 }
 
-.memory-jar:not(:disabled):hover {
-    transform: translateY(-6px);
+@media (hover: hover) and (pointer: fine) {
+    .memory-jar:not(:disabled):hover {
+        transform: translateY(-6px);
+    }
 }
 
 .memory-jar:focus-visible {
