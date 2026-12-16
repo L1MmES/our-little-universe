@@ -196,7 +196,13 @@ header,main,footer{opacity:0;transition:opacity .8s}
 .plan-form button{border-color:#987783;background:#987783;color:#fff}
 .plan-form button:disabled,.plan-actions button:disabled{opacity:.5;cursor:wait}
 .plan small{color:#b18c99;letter-spacing:1px}
-.plan p{margin:6px 0 14px;font-size:18px}
+.plan p {
+    margin: 6px 0 14px;
+    font-size: 18px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
 .plan-actions{display:flex;gap:8px;flex-wrap:wrap}
 .plan.completed small::after{content:" · ✓";color:#6a9b7a}
 .plan.completed p{color:#9b8990;text-decoration:line-through}
