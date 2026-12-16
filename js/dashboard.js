@@ -402,6 +402,10 @@ jar.addEventListener("click", async function() {
     if (drawing || !memories.length) return;
 
     drawing = true;
+    if (hint) {
+    hint.classList.add("is-revealed");
+    }
+        
     jar.disabled = true;
 
     let flight = null;
