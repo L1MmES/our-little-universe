@@ -349,12 +349,6 @@
         hint.textContent = "Tap the jar to pull out another memory.";
     }
 
-    function wait(ms) {
-    return new Promise(function(resolve) {
-        setTimeout(resolve, ms);
-    });
-}
-
 function formatMemoryDate(value) {
     if (!value) return "";
 
@@ -745,6 +739,8 @@ note.classList.remove("is-smoking");
         
         view.replaceChildren(section);
         view.scrollIntoView({ behavior: "smooth" });
+
+        }
 
         function openMoment(item) {
           const dialog = document.createElement("dialog");
