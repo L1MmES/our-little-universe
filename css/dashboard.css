@@ -461,6 +461,9 @@ header,main,footer{opacity:0;transition:opacity .8s}
 }
 
 .memory-note-text {
+    display: block;
+    width: 100%;
+    margin: 0 auto;
     color: #65525a;
     font-family: Georgia, serif;
     font-size: 18px;
