@@ -376,6 +376,23 @@ function formatMemoryDate(value) {
 }
 
 
+function smokeAway() {
+    note.classList.add("is-smoking");
+    const l = layout.getBoundingClientRect();
+    const n = note.getBoundingClientRect();
+
+    for (let i = 0; i < 9; i++) {
+        const puff = document.createElement("i");
+        puff.className = "smoke";
+        puff.style.left = `${n.left - l.left + Math.random() * Math.max(0, n.width - 70)}px`;
+        puff.style.top = `${n.top - l.top + n.height * (0.25 + Math.random() * 0.6)}px`;
+        puff.style.setProperty("--x", `${Math.random() * 60 - 30}px`);
+        puff.style.setProperty("--d", `${Math.random() * 0.35}s`);
+        layout.append(puff);
+        setTimeout(() => puff.remove(), 1600);
+    }
+}
+
 jar.addEventListener("click", async function() {
 
     if (drawing || !memories.length) return;
@@ -460,12 +477,15 @@ jar.addEventListener("click", async function() {
         const targetLeft = targetX - paperWidth / 2;
         const targetTop = targetY - paperHeight / 2;
 
+        const h0 = paperHeight * 0.46;
+        const exitY = startY - h0 / 2 - 12;   // где записка уже полностью над горлышком
+
 
         // 5. Calculate a different flight curve for each layout.
 
         const mobile = window.matchMedia("(max-width: 680px)").matches;
 
-        const points = [{ x: startX, y: startY }];
+        const points = [{ x: startX, y: exitY }];
         
         function cubicPoint(p0, p1, p2, p3, t) {
             const u = 1 - t;
@@ -489,7 +509,7 @@ jar.addEventListener("click", async function() {
             }
         }
         
-        const start = { x: startX, y: startY };
+        const start = { x: startX, y: exitY };
         const target = { x: targetX, y: targetY };
         
         if (mobile) {
@@ -503,7 +523,7 @@ jar.addEventListener("click", async function() {
         
             const upper = {
                 x: sideX,
-                y: Math.max(14, startY - 55)
+                y: Math.max(14, exitY - 55)
             };
         
             const lower = {
@@ -514,8 +534,8 @@ jar.addEventListener("click", async function() {
             // Сначала заметка поднимается, затем обходит банку справа.
             addCurve(
                 start,
-                { x: startX, y: startY - 95 },
-                { x: sideX, y: startY - 110 },
+                { x: startX, y: exitY - 95 },
+                { x: sideX, y: exitY - 110 },
                 upper,
                 14
             );
@@ -541,7 +561,7 @@ jar.addEventListener("click", async function() {
         } else {
             const controlX = startX + (targetX - startX) * 0.55;
         
-            const controlY = Math.min(startY, targetY) -
+            const controlY = Math.min(exitY, targetY) -
                 Math.min(90, jarRect.height * 0.23);
         
             for (let i = 1; i <= 36; i++) {
@@ -553,7 +573,7 @@ jar.addEventListener("click", async function() {
                         2 * u * t * controlX +
                         t * t * targetX,
         
-                    y: u * u * startY +
+                    y: u * u * exitY +
                         2 * u * t * controlY +
                         t * t * targetY
                 });
@@ -609,6 +629,14 @@ jar.addEventListener("click", async function() {
 
         // 7. Launch the paper from the opening.
 
+        const yLow = startY + h0 / 2 + 2;     // записка спрятана внутри банки
+        const rise = [];
+        for (let i = 0; i < 8; i++) {
+          const t = i / 8;
+          rise.push({ x: startX, y: yLow + (exitY - yLow) * (1 - (1 - t) ** 2) });
+        }
+        points.unshift(...rise);
+
         const flightKeyframes = points.map(function(point, index) {
             const progress = index / (points.length - 1);
         
@@ -616,22 +644,31 @@ jar.addEventListener("click", async function() {
             const lift = 12 * (1 - Math.min(1, progress * 7));
             const rotation = -11 + 8 * Math.sin(progress * Math.PI) + 8 * progress;
         
+            // сколько записки ещё ниже края горлышка: это скрываем
+            const below = point.y + lift + paperHeight * scale / 2 - startY;
+            const cut = below > 0 ? Math.min(paperHeight, below / scale) : -30;
+        
             return {
                 left: `${point.x - paperWidth / 2}px`,
                 top: `${point.y - paperHeight / 2}px`,
-                opacity: Math.min(1, progress / 0.08),
+                opacity: 1,
+                clipPath: `inset(-30px -30px ${cut}px -30px)`,
                 transform: `translateY(${lift}px) scale(${scale}) rotate(${rotation}deg)`,
                 offset: progress
             };
         });
+
+        
         
         const travel = flight.animate(flightKeyframes, {
+            smokeAway();
             duration: mobile ? 1850 : 1450,
             easing: "linear",
             fill: "forwards"
         });
 
-
+        smokeAway();
+            
         // 8. Close the lid while the paper is travelling.
 
         await wait(280);
@@ -692,6 +729,7 @@ flight.remove();
 flight = null;
 
 layout.classList.remove("is-transferring");
+note.classList.remove("is-smoking");
 
 
     } catch (error) {
@@ -702,6 +740,7 @@ layout.classList.remove("is-transferring");
 
         if (flight) flight.remove();
         layout.classList.remove("is-transferring");
+        note.classList.remove("is-smoking");
 
         if (lidOpen) {
             await closeJarLid();
