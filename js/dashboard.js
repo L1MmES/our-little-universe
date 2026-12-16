@@ -381,15 +381,15 @@ function smokeAway() {
     const l = layout.getBoundingClientRect();
     const n = note.getBoundingClientRect();
 
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 16; i++) {
         const puff = document.createElement("i");
         puff.className = "smoke";
-        puff.style.left = `${n.left - l.left + Math.random() * Math.max(0, n.width - 70)}px`;
-        puff.style.top = `${n.top - l.top + n.height * (0.25 + Math.random() * 0.6)}px`;
-        puff.style.setProperty("--x", `${Math.random() * 60 - 30}px`);
-        puff.style.setProperty("--d", `${Math.random() * 0.35}s`);
+        puff.style.left = `${n.left - l.left + Math.random() * n.width}px`;
+        puff.style.top = `${n.top - l.top + n.height * (0.15 + Math.random() * 0.75)}px`;
+        puff.style.setProperty("--x", `${Math.random() * 90 - 45}px`);
+        puff.style.setProperty("--d", `${Math.random() * 0.4}s`);
         layout.append(puff);
-        setTimeout(() => puff.remove(), 1600);
+        setTimeout(() => puff.remove(), 2000);
     }
 }
 
@@ -682,53 +682,22 @@ jar.addEventListener("click", async function() {
         await closing;
 
 
-// 9. Prepare the real card with the new memory.
-
-layout.classList.add("is-transferring");
-
+// 9. Настоящая карточка проявляется там, где села записка
 noteTitle.textContent = displayTitle;
 noteText.textContent = displayText;
 noteDate.textContent = dateText;
 noteDate.hidden = !rawDate;
 
-// Measure the final card AFTER updating its content.
+note.classList.remove("is-smoking");
+flight.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" });
 
-const finalNoteRect = note.getBoundingClientRect();
-
-const finalLeft = finalNoteRect.left - layoutRect.left;
-const finalTop = finalNoteRect.top - layoutRect.top;
-
-// 10. Unfold directly into the final card dimensions.
-
-flight.classList.add("is-unfolding");
-
-const unfold = flight.animate([
-    {
-        left: `${targetLeft}px`,
-        top: `${targetTop}px`,
-        width: `${paperWidth}px`,
-        height: `${paperHeight}px`,
-        transform: "rotate(-3deg) scale(1)"
-    },
-    {
-        left: `${finalLeft}px`,
-        top: `${finalTop}px`,
-        width: `${finalNoteRect.width}px`,
-        height: `${finalNoteRect.height}px`,
-        transform: "rotate(0deg) scale(1)"
-    }
-], {
-    duration: 680,
-    easing: "cubic-bezier(.22,.75,.25,1)",
-    fill: "forwards"
-});
-
-await unfold.finished;
+await note.animate([
+    { clipPath: "inset(41% 45% 41% 45% round 6px)", opacity: .2 },
+    { clipPath: "inset(0% 0% 0% 0% round 5px)", opacity: 1 }
+], { duration: 650, easing: "cubic-bezier(.22,.75,.25,1)" }).finished;
 
 flight.remove();
 flight = null;
-
-layout.classList.remove("is-transferring");
 note.classList.remove("is-smoking");
 
 
@@ -758,9 +727,30 @@ note.classList.remove("is-smoking");
     }
 
 });
+        function lockNoteHeight() {
+            const keep = [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden];
+            note.style.minHeight = "";
+            let max = note.offsetHeight;
+            for (const m of memories) {
+                noteTitle.textContent = m.title && m.body ? m.title : "A LITTLE MEMORY";
+                noteText.textContent = String(m.body || m.title || "").trim();
+                noteDate.textContent = formatMemoryDate(String(m.date || ""));
+                noteDate.hidden = !m.date;
+                max = Math.max(max, note.offsetHeight);
+            }
+            [noteTitle.textContent, noteText.textContent, noteDate.textContent, noteDate.hidden] = keep;
+            note.style.minHeight = max + "px";
+        }
         
-            view.replaceChildren(section);
-            view.scrollIntoView({ behavior: "smooth" });
+        let resizeTimer;
+        addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => { if (section.isConnected && !drawing) lockNoteHeight(); }, 200);
+        });
+        
+        view.replaceChildren(section);
+        lockNoteHeight();
+        view.scrollIntoView({ behavior: "smooth" });
         }
 
         function openMoment(item) {
