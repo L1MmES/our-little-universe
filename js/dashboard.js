@@ -661,11 +661,11 @@ jar.addEventListener("click", async function() {
         
         
         const travel = flight.animate(flightKeyframes, {
-            smokeAway();
             duration: mobile ? 1850 : 1450,
             easing: "linear",
             fill: "forwards"
-        });
+            
+         });
 
         smokeAway();
             
