@@ -845,3 +845,6 @@ header,main,footer{opacity:0;transition:opacity .8s}
 .memory-layout{align-items:start}
 .memory-layout .memory-note{align-self:start;min-height:140px;margin-top:70px}
 @media (max-width:680px){.memory-layout .memory-note{margin-top:0}}
+
+.memory-flight-paper{box-shadow:0 2px 6px #5a3c4624}
+.memory-layout{align-content:start}
