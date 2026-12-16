@@ -71,9 +71,9 @@
 
     section.innerHTML = `
         <div class="memory-heading">
-            <span class="memory-eyebrow">A LITTLE BIT OF US</span>
-            <h2>A Jar of Memories</h2>
-            <p>Every little note holds a piece of our story.</p>
+            <span class="memory-eyebrow">Трохи наших спогадів!</span>
+            <h2>Банка спогадів</h2>
+            <p>Кожна маленька записка - частинка нашої історії</p>
         </div>
 
         <div class="memory-layout">
@@ -274,12 +274,12 @@
 
             <article class="memory-note" aria-live="polite">
 
-                <span class="memory-note-eyebrow">A LITTLE MEMORY</span>
+                <span class="memory-note-eyebrow">Невеликий спогад</span>
 
-                <h3 class="memory-note-title">Waiting for a memory...</h3>
+                <h3 class="memory-note-title">В очікуванні спогаду...</h3>
 
                 <p class="memory-note-text">
-                    Tap the jar and discover one of our little moments. ♡
+                    Натисни на баночку ♡
                 </p>
 
                 <small class="memory-note-date" hidden></small>
@@ -291,7 +291,7 @@
         </div>
 
         <p class="memory-hint">
-            Tap the jar to pull out another memory.
+            Щоб дістати ще один спогад - натисни знову
         </p>
 
     `;
