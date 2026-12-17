@@ -3,6 +3,72 @@
         const toLogin = () => location.replace("index.html");
         let items = [];
 
+        let lang = "uk", heroData = null, currentType = null;
+        try { lang = localStorage.getItem("lang") || "uk"; } catch {}
+        
+        const T = {
+          uk: {
+            leave: "Вийти", memory: "Наші спогади", memoryText: "Маленькі миті, що стали улюбленими спогадами.",
+            timeline: "Наша історія", timelineText: "Кожен розділ нашої маленької історії.",
+            letter: "Листи для тебе", letterText: "Дещо краще писати від серця.",
+            future: "Наше майбутнє", futureText: "Усе прекрасне, що ми ще хочемо пережити.",
+            footer: "Зроблено з любов’ю, тільки для тебе. ♡",
+            soon: "Скоро ♡", photoSoon: "Фото скоро ♡", close: "Закрити",
+            eyebrow: "Трохи наших спогадів!", jarTitle: "Банка спогадів", jarSub: "Кожна маленька записка — частинка нашої історії",
+            noteEyebrow: "Невеликий спогад", waiting: "В очікуванні спогаду...", tap: "Натисни на баночку ♡",
+            again: "Щоб дістати ще спогад — натисни знову.", allDone: "Це всі наші записки ♡ Натисни, щоб почати знову",
+            emptyTitle: "ЧЕКАЄМО НА СПОГАДИ", emptyText: "Тут скоро з’являться перші спогади. ♡", emptyHint: "Баночка чекає, поки її наповнять.",
+            jarLabel: "Дістати спогад", planPlaceholder: "Що б ми хотіли зробити разом?", add: "Додати",
+            done: "✓ Зробили", cancel: "Скасувати", back: "↺ Повернути",
+            noPlans: "Поки тут порожньо. Додай перше бажання ♡", failed: "Не вдалося завантажити ♡",
+            oops: "Щось пішло не так ♡", refresh: "Спробуй оновити сторінку."
+          },
+          en: {
+            leave: "Leave", memory: "Our Memories", memoryText: "Little moments that became our favorite memories.",
+            timeline: "Our Timeline", timelineText: "Every chapter of our little story together.",
+            letter: "Letters for You", letterText: "Some things are better written from the heart.",
+            future: "Our Future", futureText: "All the beautiful things we still want to experience.",
+            footer: "Made with love, just for you. ♡",
+            soon: "Soon ♡", photoSoon: "Photos coming soon ♡", close: "Close",
+            eyebrow: "A little bit of us!", jarTitle: "A Jar of Memories", jarSub: "Every little note holds a piece of our story.",
+            noteEyebrow: "A little memory", waiting: "Waiting for a memory...", tap: "Tap the jar ♡",
+            again: "Tap the jar to pull out another memory.", allDone: "That's all of our notes ♡ Tap to start over",
+            emptyTitle: "WAITING FOR MEMORIES", emptyText: "The first little memories will find their place here. ♡", emptyHint: "A little jar, waiting to be filled.",
+            jarLabel: "Pull out a memory", planPlaceholder: "What would we like to do together?", add: "Add",
+            done: "✓ Done", cancel: "Cancel", back: "↺ Restore",
+            noPlans: "Nothing here yet. Add the first wish ♡", failed: "Couldn't load ♡",
+            oops: "Something went wrong ♡", refresh: "Please try refreshing the page."
+          }
+        };
+        const t = key => T[lang][key];
+        
+        const fmt = v => {
+          if (!v) return "";
+          const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+          return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString(lang === "uk" ? "uk-UA" : "en",
+            { day: "numeric", month: "long", year: "numeric" }) : v;
+        };
+        
+        function applyLang() {
+          document.documentElement.lang = lang;
+          document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+          $("logout").textContent = t("leave");
+          $("lang").textContent = lang === "uk" ? "EN" : "UA";
+          if (!heroData) return;
+          const pick = (uk, en) => lang === "en" && en ? en : uk;
+          $("title").textContent = heroData.title;
+          $("story").textContent = pick(heroData.text, heroData.hero_text_en);
+          $("welcome").textContent = pick(heroData.welcome, heroData.hero_welcome_en);
+          $("footerDate").textContent = fmt(heroData.footer);
+        }
+        
+        $("lang").onclick = () => {
+          lang = lang === "uk" ? "en" : "uk";
+          try { localStorage.setItem("lang", lang); } catch {}
+          applyLang();
+          if (currentType) show(currentType);
+        };
+
         async function load() {
           try {
             const res = await fetch(`${API_URL}/api/content`, { credentials: "include" });
@@ -11,19 +77,18 @@
             const data = await res.json();
             items = data.items;
             document.querySelector(".logo").textContent = `${data.user} ♡`;
-            $("title").textContent = data.hero.title;
-            $("story").textContent = data.hero.text;
-            $("welcome").textContent = data.hero.welcome;
-            $("footerDate").textContent = data.hero.footer;
+            heroData = data.hero;
           } catch (error) {
             console.error("Dashboard loading error:", error);
-            $("title").textContent = "Щось пішло не так ♡";
-            $("story").textContent = "Спробуй оновити сторінку.";
+            $("title").textContent = t("oops");
+            $("story").textContent = t("refresh");
           }
+          applyLang();
           document.body.classList.add("ready");
         }
 
         function show(type) {
+        currentType = type;
         if (type !== "future") $("view").dataset.type = type;
                 
         if (type === "letter") return showLetters();
@@ -40,7 +105,7 @@
             img.src = `${API_URL}/api/photo/${encodeURIComponent(i.photo)}`;
             box.append(img);
             }
-            for (const [tag, text] of [["small", i.date], ["h3", i.title], ["p", type === "timeline" ? "" : i.body]]) {
+            for (const [tag, text] of [["small", fmt(i.date)], ["h3", i.title], ["p", type === "timeline" ? "" : i.body]]) {
             if (!text) continue;
             const el = document.createElement(tag);
             el.textContent = text;
@@ -54,7 +119,7 @@
                 
             return box;
         });
-        $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
+        $("view").replaceChildren(...(list.length ? list : [t("soon")]));
         [...$("view").children].forEach((el, i) => el.style.setProperty("--i", i));
         $("view").scrollIntoView({ behavior: "smooth" });
         }
@@ -71,9 +136,9 @@
 
     section.innerHTML = `
         <div class="memory-heading">
-            <span class="memory-eyebrow">Трохи наших спогадів!</span>
-            <h2>Банка спогадів</h2>
-            <p>Кожна маленька записка - частинка нашої історії</p>
+            <span class="memory-eyebrow">${t("eyebrow")}</span>
+            <h2>${t("jarTitle")}</h2>
+            <p>${t("jarSub")}</p>
         </div>
 
         <div class="memory-layout">
@@ -82,7 +147,7 @@
 
                 <div class="memory-glow"></div>
 
-                <button class="memory-jar" type="button" aria-label="Pull out a memory">
+                <button class="memory-jar" type="button" aria-label="${t("jarLabel")}">
 
                     <svg viewBox="0 0 320 390" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 
@@ -274,12 +339,12 @@
 
             <article class="memory-note" aria-live="polite">
 
-                <span class="memory-note-eyebrow">Невеликий спогад</span>
+                <span class="memory-note-eyebrow">${t("noteEyebrow")}</span>
 
-                <h3 class="memory-note-title">В очікуванні спогаду...</h3>
+                <h3 class="memory-note-title">${t("waiting")}</h3>
 
                 <p class="memory-note-text">
-                    Натисни на баночку ♡
+                    ${t("tap")}
                 </p>
 
                 <small class="memory-note-date" hidden></small>
@@ -293,7 +358,7 @@
         </div>
 
         <p class="memory-hint">
-            Щоб дістати ще один спогад - натисни знову
+            ${t("again")}
         </p>
 
     `;
@@ -356,31 +421,15 @@
         jar.disabled = true;
         jar.classList.add("is-empty");
 
-        noteTitle.textContent = "WAITING FOR MEMORIES";
-        noteText.textContent = "The first little memories will find their place here. ♡";
-        hint.textContent = "A little jar, waiting to be filled.";
+        noteTitle.textContent = t("emptyTitle");
+        noteText.textContent = t("emptyText")
+        hint.textContent = t("emptyHint")
     } else {
-        hint.textContent = "Щоб дістати ще спогад - натисни знову.";
+        hint.textContent = t("again")
     }
 
 function formatMemoryDate(value) {
-    if (!value) return "";
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        const parts = value.split("-").map(Number);
-
-        return new Date(
-            parts[0],
-            parts[1] - 1,
-            parts[2]
-        ).toLocaleDateString("en", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
-    }
-
-    return value;
+    return fmt(value);
 }
 
 
@@ -428,7 +477,7 @@ jar.addEventListener("click", async function() {
 
         const displayTitle = memory.title && memory.body
             ? memory.title
-            : "A LITTLE MEMORY";
+            : t("noteEyebrow")
 
         const displayText = String(
             memory.body || memory.title || ""
@@ -609,7 +658,7 @@ jar.addEventListener("click", async function() {
 
         const eyebrow = document.createElement("span");
         eyebrow.className = "memory-note-eyebrow";
-        eyebrow.textContent = "A LITTLE MEMORY";
+        eyebrow.textContent = t("noteEyebrow")
 
         const title = document.createElement("h3");
         title.className = "memory-note-title";
@@ -743,9 +792,9 @@ flight = null;
 
 if (!bag.length) {
     scene.classList.add("is-complete");
-    hint.textContent = "Це всі наші записки ♡ Натисни, щоб почати знову";
+    hint.textContent = t("allDone");
 } else {
-    hint.textContent = "Щоб дістати ще спогад - натисни знову.";
+    hint.textContent = t("again")
 }
             
 note.classList.remove("is-smoking");
@@ -815,7 +864,7 @@ note.classList.remove("is-smoking");
             let maxStackHeight = noteStack.offsetHeight + stackMargin;
         
             for (const m of memories) {
-                noteTitle.textContent = m.title && m.body ? m.title : "A LITTLE MEMORY";
+                noteTitle.textContent = m.title && m.body ? m.title : t("noteEyebrow");
                 noteText.textContent = String(m.body || m.title || "").trim();
                 noteDate.textContent = formatMemoryDate(String(m.date || ""));
                 noteDate.hidden = !m.date;
@@ -860,34 +909,41 @@ note.classList.remove("is-smoking");
         }
 
         function openMoment(item) {
-          const dialog = document.createElement("dialog");
-          dialog.className = "letter";
-          const close = document.createElement("button");
-          close.textContent = "×";
-          close.setAttribute("aria-label", "Закрити");
-          close.onclick = () => dialog.close();
-          const title = document.createElement("h3");
-          title.textContent = item.title;
-          dialog.append(close, title);
-          if (item.body) {
-            const text = document.createElement("p");
-            text.textContent = item.body;
-            dialog.append(text);
-          }
-          const keys = (item.photo || "").split(",").map(k => k.trim()).filter(Boolean);
-          for (const key of keys) {
-            const img = document.createElement("img");
-            img.loading = "lazy";
-            img.alt = item.title;
-            img.src = `${API_URL}/api/photo/${encodeURIComponent(key)}`;
-            dialog.append(img);
-          }
-          if (!keys.length && item.title !== "Два роки разом") {
-            dialog.append("Фото скоро ♡");
-          }
-          dialog.onclose = () => dialog.remove();
-          document.body.append(dialog);
-          dialog.showModal();
+            const dialog = document.createElement("dialog");
+            dialog.className = "letter";
+        
+            const close = document.createElement("button");
+            close.textContent = "×";
+            close.setAttribute("aria-label", t("close"));
+            close.onclick = () => dialog.close();
+        
+            const title = document.createElement("h3");
+            title.textContent = item.title;
+            dialog.append(close, title);
+        
+            if (item.body) {
+                const text = document.createElement("p");
+                text.textContent = item.body;
+                dialog.append(text);
+            }
+        
+            const keys = (item.photo || "").split(",").map(k => k.trim()).filter(Boolean);
+        
+            for (const key of keys) {
+                const img = document.createElement("img");
+                img.loading = "lazy";
+                img.alt = item.title;
+                img.src = `${API_URL}/api/photo/${encodeURIComponent(key)}`;
+                dialog.append(img);
+            }
+        
+            if (!keys.length && item.title !== "Два роки разом") {
+                dialog.append(t("photoSoon"));
+            }
+        
+            dialog.onclose = () => dialog.remove();
+            document.body.append(dialog);
+            dialog.showModal();
         }
 
         async function api(path, body) {
@@ -903,74 +959,95 @@ note.classList.remove("is-smoking");
         }
         
         async function showFuture(scroll = true) {
-          const view = $("view");
-          if (scroll) view.scrollIntoView({ behavior: "smooth" });
-          try {
-            if (scroll) view.classList.add("fading");
+            const view = $("view");
+            if (scroll) view.scrollIntoView({ behavior: "smooth" });
+        
+            try {
+                if (scroll) view.classList.add("fading");
+        
                 const [{ me, plans }] = await Promise.all([
-                api("/api/plans"),
-                new Promise(r => setTimeout(r, scroll ? 250 : 0))
-            ]);
+                    api("/api/plans"),
+                    new Promise(r => setTimeout(r, scroll ? 250 : 0))
+                ]);
         
-            const form = document.createElement("form");
-            form.className = "plan-form";
-            const input = document.createElement("input");
-            input.maxLength = 200;
-            input.placeholder = "Що б ми хотіли зробити разом?";
-            const add = document.createElement("button");
-            add.textContent = "Додати";
-            form.append(input, add);
-            form.onsubmit = async e => {
-              e.preventDefault();
-              if (!input.value.trim()) return;
-              add.disabled = true;
-              try { await api("/api/plans", { text: input.value }); await showFuture(false); }
-              catch { add.disabled = false; }
-            };
+                const form = document.createElement("form");
+                form.className = "plan-form";
         
-            const list = plans.map(p => {
-              const row = document.createElement("article");
-              row.className = `item plan ${p.status}`;
-              const who = document.createElement("small");
-              who.textContent = p.author;
-              const text = document.createElement("p");
-              text.textContent = p.text;
-              const actions = document.createElement("div");
-              actions.className = "plan-actions";
+                const input = document.createElement("input");
+                input.maxLength = 200;
+                input.placeholder = t("planPlaceholder");
         
-              const act = (label, run) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.textContent = label;
-                b.onclick = async () => {
-                  b.disabled = true;
-                  try { await run(); await showFuture(false); } catch { b.disabled = false; }
+                const add = document.createElement("button");
+                add.textContent = t("add");
+                form.append(input, add);
+        
+                form.onsubmit = async e => {
+                    e.preventDefault();
+                    if (!input.value.trim()) return;
+        
+                    add.disabled = true;
+        
+                    try {
+                        await api("/api/plans", { text: input.value });
+                        await showFuture(false);
+                    } catch {
+                        add.disabled = false;
+                    }
                 };
-                actions.append(b);
-              };
-              const setStatus = status => () => api("/api/plans/status", { id: p.id, status });
         
-              if (p.status === "planned") {
-                act("✓ Зробили", setStatus("completed"));
-                act("Скасувати", setStatus("cancelled"));
-              } else {
-                act("↺ Повернути", setStatus("planned"));
-              }
-              if (p.author === me) act("×", () => api("/api/plans/delete", { id: p.id }));
+                const list = plans.map(p => {
+                    const row = document.createElement("article");
+                    row.className = `item plan ${p.status}`;
         
-              row.append(who, text, actions);
-              return row;
-            });
+                    const who = document.createElement("small");
+                    who.textContent = p.author;
         
-            view.dataset.type = "future";
-            view.replaceChildren(form, ...(list.length ? list : ["Поки тут порожньо. Додай перше бажання ♡"]));
-            view.classList.remove("fading");
-                  
-          } catch {
-                  view.dataset.type = "future";
-                  view.replaceChildren("Не вдалося завантажити ♡");
-                  view.classList.remove("fading");
-                }
+                    const text = document.createElement("p");
+                    text.textContent = p.text;
+        
+                    const actions = document.createElement("div");
+                    actions.className = "plan-actions";
+        
+                    const act = (label, run) => {
+                        const b = document.createElement("button");
+                        b.type = "button";
+                        b.textContent = label;
+                        b.onclick = async () => {
+                            b.disabled = true;
+                            try {
+                                await run();
+                                await showFuture(false);
+                            } catch {
+                                b.disabled = false;
+                            }
+                        };
+                        actions.append(b);
+                    };
+        
+                    const setStatus = status => () => api("/api/plans/status", { id: p.id, status });
+        
+                    if (p.status === "planned") {
+                        act(t("done"), setStatus("completed"));
+                        act(t("cancel"), setStatus("cancelled"));
+                    } else {
+                        act(t("back"), setStatus("planned"));
+                    }
+        
+                    if (p.author === me) act("×", () => api("/api/plans/delete", { id: p.id }));
+        
+                    row.append(who, text, actions);
+                    return row;
+                });
+        
+                view.dataset.type = "future";
+                view.replaceChildren(form, ...(list.length ? list : [t("noPlans")]));
+                view.classList.remove("fading");
+        
+            } catch {
+                view.dataset.type = "future";
+                view.replaceChildren(t("failed"));
+                view.classList.remove("fading");
+            }
         }
 
         function showLetters() {
@@ -983,34 +1060,45 @@ note.classList.remove("is-smoking");
             envelope.onclick = () => openLetter(letter, envelope);
             return envelope;
           });
-          $("view").replaceChildren(...(list.length ? list : ["Soon ♡"]));
+          $("view").replaceChildren(...(list.length ? list : [t("soon")]));
           [...$("view").children].forEach((el, i) => el.style.setProperty("--i", i));
           $("view").scrollIntoView({ behavior: "smooth" });
         }
         
         function openLetter(letter, envelope) {
-          if (envelope.classList.contains("open")) return;
-          envelope.classList.add("open");
-          setTimeout(() => {
-            const dialog = document.createElement("dialog");
-            dialog.className = "letter";
-            const close = document.createElement("button");
-            close.textContent = "×";
-            close.setAttribute("aria-label", "Закрити");
-            close.onclick = () => dialog.close();
-            const date = letter.date && new Date(letter.date)
-              .toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" });
-            dialog.append(close);
-            for (const [tag, text] of [["small", date], ["h3", letter.title], ["p", letter.body]]) {
-              if (!text) continue;
-              const el = document.createElement(tag);
-              el.textContent = text;
-              dialog.append(el);
-            }
-            dialog.onclose = () => { dialog.remove(); envelope.classList.remove("open"); };
-            document.body.append(dialog);
-            dialog.showModal();
-          }, 600);
+            if (envelope.classList.contains("open")) return;
+        
+            envelope.classList.add("open");
+        
+            setTimeout(() => {
+                const dialog = document.createElement("dialog");
+                dialog.className = "letter";
+        
+                const close = document.createElement("button");
+                close.textContent = "×";
+                close.setAttribute("aria-label", t("close"));
+                close.onclick = () => dialog.close();
+        
+                const date = fmt(letter.date);
+        
+                dialog.append(close);
+        
+                for (const [tag, text] of [["small", date], ["h3", letter.title], ["p", letter.body]]) {
+                    if (!text) continue;
+        
+                    const el = document.createElement(tag);
+                    el.textContent = text;
+                    dialog.append(el);
+                }
+        
+                dialog.onclose = () => {
+                    dialog.remove();
+                    envelope.classList.remove("open");
+                };
+        
+                document.body.append(dialog);
+                dialog.showModal();
+            }, 600);
         }
 
         document.querySelectorAll("[data-type]").forEach(c => c.onclick = () => show(c.dataset.type));
