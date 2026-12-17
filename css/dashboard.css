@@ -918,3 +918,9 @@ body {
         overflow-x: hidden;
     }
 }
+
+.memory-note-count{position:absolute;left:22px;bottom:15px;color:#b18c99;font-size:11px;letter-spacing:1px}
+.memory-scene g[clip-path]{transition:opacity 1.2s ease}
+.memory-scene.is-complete g[clip-path]{opacity:.12}
+.memory-scene.is-complete .memory-glow{animation:glow-pulse 2.6s ease-in-out infinite}
+@keyframes glow-pulse{50%{opacity:.35}}
