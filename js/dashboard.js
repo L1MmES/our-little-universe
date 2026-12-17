@@ -701,7 +701,7 @@ noteText.textContent = displayText;
 noteDate.textContent = dateText;
 noteDate.hidden = !rawDate;
 
-noteCount.textContent = `${seen} / ${memories.length}`;
+noteCount.textContent = `№ ${seen}`;
 
 if (hint && hintTopBefore !== null) {
     const hintTopAfter = hint.getBoundingClientRect().top;
