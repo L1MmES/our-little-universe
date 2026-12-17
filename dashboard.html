@@ -12,80 +12,68 @@
 <body>
 
     <div class="loader" aria-label="Завантаження"><span>♥</span></div>
-
+    
     <header>
-
+    
         <div class="logo">
-
+    
         </div>
-
-        <button class="logout" id="logout">
-            Leave
-        </button>
-
+    
+        <div class="actions">
+            <button class="logout" id="lang">EN</button>
+            <button class="logout" id="logout">Leave</button>
+        </div>
+    
     </header>
-
 
     <main>
         <section class="hero">
-
+    
             <h1 id="title"></h1>
             <p id="story" style="white-space:pre-line"></p>
             <div class="divider"></div>
             <p id="welcome"></p>
-
+    
         </section>
-
-
+    
+    
         <section class="sections">
-
+    
             <article class="card" data-type="memory">
                 <div class="icon">♡</div>
-                <h2>Our Memories</h2>
-                <p>
-                    Little moments that became
-                    our favorite memories.
-                </p>
+                <h2 data-i18n="memory"></h2>
+                <p data-i18n="memoryText"></p>
             </article>
-        
+    
             <article class="card" data-type="timeline">
                 <div class="icon">✧</div>
-                <h2>Our Timeline</h2>
-                <p>
-                    Every chapter of our
-                    little story together.
-                </p>
+                <h2 data-i18n="timeline"></h2>
+                <p data-i18n="timelineText"></p>
             </article>
-        
+    
             <article class="card" data-type="letter">
                 <div class="icon">✉</div>
-                <h2>Letters for You</h2>
-                <p>
-                    Some things are better
-                    written from the heart.
-                </p>
+                <h2 data-i18n="letter"></h2>
+                <p data-i18n="letterText"></p>
             </article>
-        
+    
             <article class="card" data-type="future">
                 <div class="icon">☾</div>
-                <h2>Our Future</h2>
-                <p>
-                    All the beautiful things
-                    we still want to experience.
-                </p>
+                <h2 data-i18n="future"></h2>
+                <p data-i18n="futureText"></p>
             </article>
     
         </section>
-
+    
         <section id="view"></section>
-
+    
     </main>
 
-
     <footer>
-        Made with love, just for you. ♡
+        <span data-i18n="footer"></span>
         <br><br>
         <span id="footerDate"></span>
     </footer>
+    
 </body>
 </html>
