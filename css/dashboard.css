@@ -904,6 +904,8 @@ header,main,footer{opacity:0;transition:opacity .8s}
     }
 }
 
+.actions{display:flex;gap:10px}
+
 /* Prevent horizontal overflow during animations on mobile */
 
 html,
