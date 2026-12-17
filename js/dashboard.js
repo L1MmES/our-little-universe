@@ -286,6 +286,8 @@
 
                 <span class="memory-note-mark">♡</span>
 
+                <span class="memory-note-count"></span>
+
             </article>
 
         </div>
@@ -305,6 +307,8 @@
     const noteDate = section.querySelector(".memory-note-date");
     const hint = section.querySelector(".memory-hint");
 
+    const noteCount = section.querySelector(".memory-note-count");
+
         
         if (hint) {
             const noteStack = document.createElement("div");
@@ -315,7 +319,7 @@
             noteStack.appendChild(note);
         }
 
-    let previousIndex = -1;
+    let bag = [], seen = 0;
     let drawing = false;
 
     let lidOpen = false;
@@ -414,17 +418,13 @@ jar.addEventListener("click", async function() {
 
         // 1. Select a random memory.
 
-        let index = Math.floor(Math.random() * memories.length);
-
-        if (memories.length > 1) {
-            while (index === previousIndex) {
-                index = Math.floor(Math.random() * memories.length);
-            }
+        if (!bag.length) {                       // новый круг
+            bag = memories.map((_, i) => i).sort(() => Math.random() - .5);
+            seen = 0;
+            scene.classList.remove("is-complete");
         }
-
-        previousIndex = index;
-
-        const memory = memories[index];
+        const memory = memories[bag.pop()];
+        seen++;
 
         const displayTitle = memory.title && memory.body
             ? memory.title
@@ -701,6 +701,8 @@ noteText.textContent = displayText;
 noteDate.textContent = dateText;
 noteDate.hidden = !rawDate;
 
+noteCount.textContent = `${seen} / ${memories.length}`;
+
 if (hint && hintTopBefore !== null) {
     const hintTopAfter = hint.getBoundingClientRect().top;
     const shift = hintTopBefore - hintTopAfter;
@@ -738,6 +740,13 @@ await wait(900);
 note.classList.remove("is-arriving");
 flight.remove();
 flight = null;
+
+if (!bag.length) {
+    scene.classList.add("is-complete");
+    hint.textContent = "Це всі наші записки ♡ Натисни, щоб почати знову";
+} else {
+    hint.textContent = "Щоб дістати ще спогад - натисни знову.";
+}
             
 note.classList.remove("is-smoking");
 
